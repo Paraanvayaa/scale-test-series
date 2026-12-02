@@ -66,9 +66,9 @@ async function runTests() {
     process.exit(1);
   }
 
-  // TEST 3: Student Registration with "NEET Aspirant"
-  const testStudentEmail = `verify_student_${Date.now()}@scaletest.test`;
-  console.log(`\n[Test 3] Registering student: ${testStudentEmail}...`);
+  // TEST 3: Student Registration with Mobile Number and "NEET Aspirant"
+  const testStudentPhone = `93${String(Math.floor(10000000 + Math.random() * 89999999))}`;
+  console.log(`\n[Test 3] Registering student with mobile: ${testStudentPhone}...`);
   const regRes = await request({
     hostname: 'localhost',
     port: 4000,
@@ -76,7 +76,7 @@ async function runTests() {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' }
   }, {
-    email: testStudentEmail,
+    phone: testStudentPhone,
     password: 'SecurePassword123!',
     fullName: 'Test NEET Aspirant',
     targetExamination: 'NEET Aspirant'
@@ -180,7 +180,7 @@ async function runTests() {
   });
   if (mock2Paid.status === 200 && mock2Paid.data.success && mock2Paid.data.qpContent) {
     console.log('  PASS: Mock 02 loaded successfully!');
-    console.log('  PASS: Watermark verified:', mock2Paid.data.watermarkInfo.studentEmail);
+    console.log('  PASS: Watermark verified:', mock2Paid.data.watermarkInfo.studentPhone || mock2Paid.data.watermarkInfo.studentEmail);
   } else {
     console.error('  FAIL: Expected 200 with content, got:', mock2Paid.status, mock2Paid.data);
     process.exit(1);

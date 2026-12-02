@@ -85,12 +85,12 @@ describe('Phase 18 & Phase 21: Live Supabase PostgreSQL & Razorpay Production Ac
   let studentUser = null;
   let deviceASessionToken = null;
 
-  test('DEP-08 & Phase 21.2: Register student account in Supabase PostgreSQL and establish session', async () => {
-    const email = `live_aspirant_${Date.now()}@test.com`;
+  test('DEP-08 & Phase 21.2: Register student account in Supabase PostgreSQL with mobile number and establish session', async () => {
+    const phone = `98${String(Math.floor(10000000 + Math.random() * 89999999))}`;
     const res = await request('/api/auth/register', {
       method: 'POST',
       body: {
-        email,
+        phone,
         password: 'SecurePassword123!',
         fullName: 'NEET Top Ranker'
       }
@@ -98,6 +98,7 @@ describe('Phase 18 & Phase 21: Live Supabase PostgreSQL & Razorpay Production Ac
 
     assert.strictEqual(res.status, 201);
     assert.ok(res.data.user.id);
+    assert.strictEqual(res.data.user.phone, phone);
     assert.ok(res.sessionCookie, 'Must set HttpOnly app_session cookie');
 
     studentUser = res.data.user;
@@ -135,7 +136,7 @@ describe('Phase 18 & Phase 21: Live Supabase PostgreSQL & Razorpay Production Ac
       method: 'POST',
       headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)' },
       body: {
-        email: studentUser.email,
+        phone: studentUser.phone,
         password: 'SecurePassword123!'
       }
     });
@@ -252,7 +253,7 @@ describe('Phase 18 & Phase 21: Live Supabase PostgreSQL & Razorpay Production Ac
   test('Phase 18.3 & Phase 21.8: Webhook captures payment independently of browser callbacks with HMAC signature', async () => {
     const student2Res = await request('/api/auth/register', {
       method: 'POST',
-      body: { email: `live_student_recovery_${Date.now()}@test.com`, password: 'Password123!' }
+      body: { phone: `97${String(Math.floor(10000000 + Math.random() * 89999999))}`, password: 'Password123!' }
     });
     const student2Cookie = student2Res.sessionCookie;
     if (student2Res.data?.user?.id) createdUserIds.push(student2Res.data.user.id);

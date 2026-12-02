@@ -80,11 +80,11 @@ describe('Security Hardening Verification Suite', () => {
   });
 
   test('Payment Verify: Rejects missing signature and MOCK_TEST_VALID_SIGNATURE bypass', async () => {
-    const email = `sec_pay_${Date.now()}@scaletest.test`;
+    const phone = `95${String(Math.floor(10000000 + Math.random() * 89999999))}`;
     const reg = await request('/api/auth/register', {
       method: 'POST',
       headers: { 'X-Forwarded-For': '203.0.113.10' },
-      body: { email, password: 'SecurePassword123!', fullName: 'Security Test User' }
+      body: { phone, password: 'SecurePassword123!', fullName: 'Security Test User' }
     });
     assert.strictEqual(reg.status, 201);
     createdUserIds.push(reg.data.user.id);
@@ -143,7 +143,7 @@ describe('Security Hardening Verification Suite', () => {
       lastRes = await request('/api/auth/login', {
         method: 'POST',
         headers: { 'X-Forwarded-For': testIp },
-        body: { email: 'nonexistent_rate@scaletest.test', password: 'WrongPassword123!' }
+        body: { phone: '9999999990', password: 'WrongPassword123!' }
       });
       if (i === 0) {
         assert.ok(lastRes.headers.get('ratelimit'), 'RateLimit header should be present');
@@ -151,6 +151,47 @@ describe('Security Hardening Verification Suite', () => {
     }
     assert.strictEqual(lastRes.status, 429);
     assert.strictEqual(lastRes.data.error, 'TOO_MANY_REQUESTS');
+  });
+
+  test('Mobile Auth & Google SSO Removal: Enforces mobile validation, normalizes +91, and returns 404 on /google-sso', async () => {
+    const ssoRes = await request('/api/auth/google-sso', {
+      method: 'POST',
+      headers: { 'X-Forwarded-For': '203.0.113.104' },
+      body: { email: 'blocked@test.com', fullName: 'Blocked SSO' }
+    });
+    assert.strictEqual(ssoRes.status, 404);
+
+    const badPhoneRes = await request('/api/auth/register', {
+      method: 'POST',
+      headers: { 'X-Forwarded-For': '203.0.113.104' },
+      body: { phone: '12345', password: 'SecurePassword123!', fullName: 'Bad Phone' }
+    });
+    assert.strictEqual(badPhoneRes.status, 400);
+    assert.strictEqual(badPhoneRes.data.error, 'INVALID_PHONE');
+
+    const basePhone = `94${String(Math.floor(10000000 + Math.random() * 89999999))}`;
+    const regRes = await request('/api/auth/register', {
+      method: 'POST',
+      headers: { 'X-Forwarded-For': '203.0.113.104' },
+      body: { phone: `+91 ${basePhone}`, password: 'SecurePassword123!', fullName: 'Mobile User' }
+    });
+    assert.strictEqual(regRes.status, 201);
+    assert.strictEqual(regRes.data.user.phone, basePhone);
+    createdUserIds.push(regRes.data.user.id);
+
+    const loginRes = await request('/api/auth/login', {
+      method: 'POST',
+      headers: { 'X-Forwarded-For': '203.0.113.104' },
+      body: { phone: basePhone, password: 'SecurePassword123!' }
+    });
+    assert.strictEqual(loginRes.status, 200);
+    assert.strictEqual(loginRes.data.user.phone, basePhone);
+
+    const html = fs.readFileSync(path.resolve(__dirname, '../../mock_tests/index.html'), 'utf8');
+    assert.ok(!html.includes('googleSsoBtn'), 'Frontend must not contain Google SSO button');
+    assert.ok(!html.includes('handleGoogleSignIn'), 'Frontend must not contain Google SSO handler');
+    assert.ok(!html.includes('authEmail') && !html.includes('regEmail'), 'Frontend must not use email auth inputs');
+    assert.ok(html.includes('id="authPhone"') && html.includes('id="regPhone"'), 'Frontend must use mobile number inputs');
   });
 
   test('Rate Limiting: Admin login & admin APIs enforce 429 TOO_MANY_REQUESTS', async () => {

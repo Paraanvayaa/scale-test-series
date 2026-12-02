@@ -1,6 +1,7 @@
 const { Pool } = require('pg');
 const crypto = require('crypto');
 const config = require('../config');
+const { normalizePhone } = require('../utils/phone');
 
 const supabaseUrl = config.supabase.url?.trim();
 const dbUrl = config.supabase.databaseUrl?.trim();
@@ -145,15 +146,23 @@ const db = {
     return true;
   },
 
-  async registerUser({ email, password, fullName, role = 'STUDENT', targetExamination }) {
+  async registerUser({ phone = null, email = null, password, fullName, role = 'STUDENT', targetExamination }) {
     const passwordHash = crypto.createHash('sha256').update(password).digest('hex');
+    const cleanPhone = phone ? normalizePhone(phone) : null;
+    const cleanEmail = email ? email.toLowerCase().trim() : null;
+
+    if (!cleanPhone && !cleanEmail) {
+      const err = new Error('A valid mobile number or email is required.');
+      err.code = 'INVALID_INPUT';
+      throw err;
+    }
 
     try {
       const res = await dbPool.query(
-        `INSERT INTO public.scale_users (email, password_hash, full_name, role, target_examination)
-         VALUES ($1, $2, $3, $4, $5)
-         RETURNING id, email, full_name, role, target_examination, account_status, profile_completion_status`,
-        [email.toLowerCase(), passwordHash, fullName || 'NEET Aspirant', role, targetExamination || null]
+        `INSERT INTO public.scale_users (email, phone, password_hash, full_name, role, target_examination)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         RETURNING id, email, phone, full_name, role, target_examination, account_status, profile_completion_status`,
+        [cleanEmail, cleanPhone, passwordHash, fullName || 'NEET Aspirant', role, targetExamination || null]
       );
       return res.rows[0];
     } catch (err) {
@@ -166,13 +175,32 @@ const db = {
     }
   },
 
-  async authenticateUser({ email, password }) {
+  async authenticateUser({ phone = null, email = null, password }) {
     const passwordHash = crypto.createHash('sha256').update(password).digest('hex');
 
-    const res = await dbPool.query(
-      'SELECT id, email, full_name, role, is_suspended, suspension_reason, password_hash FROM public.scale_users WHERE lower(email) = lower($1) AND deleted_at IS NULL',
-      [email]
-    );
+    let res;
+    if (phone) {
+      const cleanPhone = normalizePhone(phone);
+      if (!cleanPhone) {
+        const err = new Error('Invalid credentials');
+        err.code = 'INVALID_CREDENTIALS';
+        throw err;
+      }
+      res = await dbPool.query(
+        'SELECT id, email, phone, full_name, role, is_suspended, suspension_reason, password_hash FROM public.scale_users WHERE phone = $1 AND deleted_at IS NULL',
+        [cleanPhone]
+      );
+    } else if (email) {
+      res = await dbPool.query(
+        'SELECT id, email, phone, full_name, role, is_suspended, suspension_reason, password_hash FROM public.scale_users WHERE lower(email) = lower($1) AND deleted_at IS NULL',
+        [email]
+      );
+    } else {
+      const err = new Error('Invalid credentials');
+      err.code = 'INVALID_CREDENTIALS';
+      throw err;
+    }
+
     if (res.rows.length === 0 || res.rows[0].password_hash !== passwordHash) {
       const err = new Error('Invalid credentials');
       err.code = 'INVALID_CREDENTIALS';
@@ -184,7 +212,7 @@ const db = {
 
   async getUserById(userId) {
     const res = await dbPool.query(
-      'SELECT id, email, full_name, role, is_suspended, suspension_reason, created_at, target_examination, account_status, profile_completion_status FROM public.scale_users WHERE id = $1 AND deleted_at IS NULL',
+      'SELECT id, email, phone, full_name, role, is_suspended, suspension_reason, created_at, target_examination, account_status, profile_completion_status FROM public.scale_users WHERE id = $1 AND deleted_at IS NULL',
       [userId]
     );
     return res.rows[0] || null;
@@ -193,15 +221,28 @@ const db = {
   async getUserByEmail(email) {
     if (!email) return null;
     const res = await dbPool.query(
-      'SELECT id, email, full_name, role, is_suspended, suspension_reason, created_at, target_examination, account_status, profile_completion_status FROM public.scale_users WHERE lower(email) = lower($1) AND deleted_at IS NULL',
+      'SELECT id, email, phone, full_name, role, is_suspended, suspension_reason, created_at, target_examination, account_status, profile_completion_status FROM public.scale_users WHERE lower(email) = lower($1) AND deleted_at IS NULL',
       [email.trim()]
+    );
+    return res.rows[0] || null;
+  },
+
+  async getUserByPhone(phone) {
+    const cleanPhone = normalizePhone(phone);
+    if (!cleanPhone) return null;
+    const res = await dbPool.query(
+      'SELECT id, email, phone, full_name, role, is_suspended, suspension_reason, created_at, target_examination, account_status, profile_completion_status FROM public.scale_users WHERE phone = $1 AND deleted_at IS NULL',
+      [cleanPhone]
     );
     return res.rows[0] || null;
   },
 
   async deleteAccount(userId) {
     await dbPool.query(
-      'UPDATE public.scale_users SET deleted_at = now(), email = $1 WHERE id = $2',
+      `UPDATE public.scale_users
+       SET deleted_at = now(),
+           email = CASE WHEN email IS NOT NULL THEN $1 ELSE NULL END
+       WHERE id = $2`,
       [`deleted_${userId.slice(0, 8)}@deleted.scaleseries.com`, userId]
     );
     await this.revokeAllUserSessions(userId, 'ACCOUNT_DELETED');
@@ -270,7 +311,7 @@ const db = {
 
     if (search) {
       params.push(`%${search}%`);
-      conditions.push(`(u.email ILIKE $${params.length} OR u.full_name ILIKE $${params.length} OR u.id::text ILIKE $${params.length})`);
+      conditions.push(`(coalesce(u.phone, '') ILIKE $${params.length} OR coalesce(u.email, '') ILIKE $${params.length} OR u.full_name ILIKE $${params.length} OR u.id::text ILIKE $${params.length})`);
     }
     if (filterStatus === 'ACTIVE') {
       conditions.push("(u.is_suspended = false AND (u.account_status IS NULL OR u.account_status != 'SUSPENDED'))");
@@ -415,7 +456,7 @@ const db = {
     }
     if (search) {
       params.push(`%${search}%`);
-      conditions.push(`(p.payment_id ILIKE $${params.length} OR p.order_id ILIKE $${params.length} OR u.email ILIKE $${params.length})`);
+      conditions.push(`(p.payment_id ILIKE $${params.length} OR p.order_id ILIKE $${params.length} OR coalesce(u.phone, '') ILIKE $${params.length} OR coalesce(u.email, '') ILIKE $${params.length})`);
     }
 
     const whereClause = conditions.length ? 'WHERE ' + conditions.join(' AND ') : '';
@@ -444,6 +485,7 @@ const db = {
         p.status,
         p.method,
         p.created_at,
+        u.phone as student_phone,
         u.email as student_email,
         u.id as student_id
       FROM public.scale_payments p
@@ -480,6 +522,7 @@ const db = {
         s.last_seen_at,
         s.revoked_at,
         s.revocation_reason,
+        u.phone as student_phone,
         u.email as student_email,
         u.full_name as student_name,
         (SELECT count(*) FROM public.scale_user_sessions active_s WHERE active_s.user_id = s.user_id AND active_s.is_active = true) as user_active_devices_count
@@ -559,7 +602,7 @@ const db = {
 
       const logsRes = await dbPool.query(
         `SELECT l.id, l.user_id, l.mock_id, l.section_type, l.ip_address, l.user_agent, l.access_granted, l.denial_reason, l.created_at,
-                u.email, u.full_name
+                u.phone, u.email, u.full_name
          FROM public.scale_content_access_logs l
          LEFT JOIN public.scale_users u ON l.user_id = u.id
          ${whereClause}

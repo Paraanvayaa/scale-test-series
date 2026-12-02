@@ -410,18 +410,18 @@ router.get('/reports/export', requireAdmin, async (req, res) => {
   try {
     if (type === 'students') {
       const data = await db.getStudents({ limit: 1000 });
-      let csv = 'Student ID,Email,Full Name,Phone,Registered At,Last Login,Account Status,Paid Status\n';
+      let csv = 'Student ID,Mobile / Email,Full Name,Phone,Registered At,Last Login,Account Status,Paid Status\n';
       data.students.forEach(s => {
-        csv += `"${s.id}","${s.email}","${s.full_name || ''}","${s.phone || ''}","${s.created_at}","${s.last_login || ''}","${s.is_suspended ? 'SUSPENDED' : 'ACTIVE'}","${s.is_paid ? 'PAID' : 'FREE'}"\n`;
+        csv += `"${s.id}","${s.phone || s.email || ''}","${s.full_name || ''}","${s.phone || ''}","${s.created_at}","${s.last_login || ''}","${s.is_suspended ? 'SUSPENDED' : 'ACTIVE'}","${s.is_paid ? 'PAID' : 'FREE'}"\n`;
       });
       res.setHeader('Content-Type', 'text/csv');
       res.setHeader('Content-Disposition', 'attachment; filename="scale_students_report.csv"');
       return res.send(csv);
     } else if (type === 'payments') {
       const data = await db.getPayments({ limit: 1000 });
-      let csv = 'Payment ID,Order ID,Student Email,Amount INR,Currency,Method,Status,Created At\n';
+      let csv = 'Payment ID,Order ID,Student Mobile / Email,Amount INR,Currency,Method,Status,Created At\n';
       data.payments.forEach(p => {
-        csv += `"${p.payment_id}","${p.order_id}","${p.student_email || ''}","${p.amount_inr}","${p.currency}","${p.method}","${p.status}","${p.created_at}"\n`;
+        csv += `"${p.payment_id}","${p.order_id}","${p.student_phone || p.student_email || ''}","${p.amount_inr}","${p.currency}","${p.method}","${p.status}","${p.created_at}"\n`;
       });
       res.setHeader('Content-Type', 'text/csv');
       res.setHeader('Content-Disposition', 'attachment; filename="scale_payments_report.csv"');

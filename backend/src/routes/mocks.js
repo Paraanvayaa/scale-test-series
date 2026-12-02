@@ -194,9 +194,11 @@ router.get('/:mockId/content', optionalAuth, async (req, res) => {
     const docs = await loadMockDocuments(mockId);
 
     // Dynamic watermark identity verified server-side
+    const watermarkContact = studentUser ? (studentUser.phone || studentUser.email || 'NEET Student') : 'Diagnostic Free Demo';
     const watermarkInfo = {
       studentName: studentUser ? (studentUser.full_name || 'NEET Aspirant') : 'Free Demo Aspirant',
-      studentEmail: studentUser ? studentUser.email : 'Diagnostic Free Demo',
+      studentPhone: watermarkContact,
+      studentEmail: watermarkContact,
       studentId: studentUser ? studentUser.id.slice(0, 8).toUpperCase() : 'DEMO',
       timestamp: new Date().toISOString()
     };

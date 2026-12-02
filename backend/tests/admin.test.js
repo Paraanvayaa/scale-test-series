@@ -82,6 +82,7 @@ describe('Phase 17: Super Admin Dashboard & Operations Test Suite', () => {
 
   let studentCookie = null;
   let studentId = null;
+  let studentPhone = `96${String(Math.floor(10000000 + Math.random() * 89999999))}`;
   let adminCookie = null;
 
   // 1. Unauthenticated rejection
@@ -96,7 +97,7 @@ describe('Phase 17: Super Admin Dashboard & Operations Test Suite', () => {
     const regRes = await request('/api/auth/register', {
       method: 'POST',
       body: {
-        email: `student_actor_${Date.now()}@test.com`,
+        phone: studentPhone,
         password: 'Password123!',
         fullName: 'Ordinary Student'
       }
@@ -186,7 +187,7 @@ describe('Phase 17: Super Admin Dashboard & Operations Test Suite', () => {
     const relogin = await request('/api/auth/login', {
       method: 'POST',
       body: {
-        email: `student_actor_${studentId}@test.com`,
+        phone: studentPhone,
         password: 'Password123!'
       }
     });
@@ -276,7 +277,7 @@ describe('Phase 17: Super Admin Dashboard & Operations Test Suite', () => {
     });
 
     assert.strictEqual(exportRes.status, 200);
-    assert.ok(exportRes.data.includes('Student ID,Email,Full Name'));
+    assert.ok(exportRes.data.includes('Student ID,Mobile / Email,Full Name'));
   });
 
   // Cleanup ephemeral student records created in this suite

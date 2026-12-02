@@ -4,6 +4,7 @@ const config = require('../config');
 const { db } = require('../db/supabase');
 const { requireAuth } = require('../middleware/auth');
 const { authGeneralLimiter, authMutationLimiter } = require('../middleware/rateLimit');
+const { normalizePhone } = require('../utils/phone');
 const realtime = require('../realtime');
 
 const router = express.Router();
@@ -22,11 +23,35 @@ function setSessionCookie(res, rawToken) {
   });
 }
 
-// 1. Register User (Supabase Auth identity + Single Device Session)
+function serializeUser(user) {
+  return {
+    id: user.id,
+    phone: user.phone || null,
+    fullName: user.full_name || 'NEET Aspirant',
+    role: user.role || 'STUDENT',
+    createdAt: user.created_at || undefined,
+    targetExamination: user.target_examination || null,
+    accountStatus: user.account_status || 'ACTIVE',
+    profileCompletionStatus: user.profile_completion_status || 'INCOMPLETE'
+  };
+}
+
+// 1. Register User (Mobile Number + Single Device Session)
 router.post('/register', authMutationLimiter, async (req, res) => {
-  const { email, password, fullName, targetExamination, targetStudent } = req.body;
-  if (!email || !password) {
-    return res.status(400).json({ error: 'INVALID_INPUT', message: 'Email and password are required.' });
+  const { phone, mobile, mobileNumber, password, fullName, targetExamination, targetStudent } = req.body;
+  const rawPhone = phone || mobile || mobileNumber;
+
+  if (!rawPhone || !password) {
+    return res.status(400).json({ error: 'INVALID_INPUT', message: 'Mobile number and password are required.' });
+  }
+
+  const normalizedPhone = normalizePhone(rawPhone);
+  if (!normalizedPhone) {
+    return res.status(400).json({ error: 'INVALID_PHONE', message: 'Please enter a valid 10-digit mobile number.' });
+  }
+
+  if (typeof password !== 'string' || password.length < 6) {
+    return res.status(400).json({ error: 'INVALID_INPUT', message: 'Password must be at least 6 characters.' });
   }
 
   // Phase 1 requirement: Only 'NEET Aspirant' is permitted as Target Student
@@ -40,7 +65,7 @@ router.post('/register', authMutationLimiter, async (req, res) => {
 
   try {
     const user = await db.registerUser({
-      email,
+      phone: normalizedPhone,
       password,
       fullName: fullName || 'NEET Aspirant',
       targetExamination: 'NEET Aspirant'
@@ -63,27 +88,34 @@ router.post('/register', authMutationLimiter, async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      user: { id: user.id, email: user.email, fullName: user.full_name, role: user.role || 'STUDENT', targetExamination: user.target_examination || null },
+      user: serializeUser(user),
       entitlement: { hasAccess: false }
     });
   } catch (error) {
     console.error('[Register Error]:', error);
     if (error.code === 'USER_EXISTS' || error.message?.includes('already registered')) {
-      return res.status(409).json({ error: 'USER_EXISTS', message: 'An account with this email already exists.' });
+      return res.status(409).json({ error: 'USER_EXISTS', message: 'An account with this mobile number already exists.' });
     }
     return res.status(500).json({ error: 'SERVER_ERROR', message: error.message || 'Registration failed.' });
   }
 });
 
-// 2. Login User (Enforces Atomic Single-Device Session Replacement!)
+// 2. Login User (Mobile Number + Atomic Single-Device Session Replacement)
 router.post('/login', authMutationLimiter, async (req, res) => {
-  const { email, password } = req.body;
-  if (!email || !password) {
-    return res.status(400).json({ error: 'INVALID_INPUT', message: 'Email and password are required.' });
+  const { phone, mobile, mobileNumber, password } = req.body;
+  const rawPhone = phone || mobile || mobileNumber;
+
+  if (!rawPhone || !password) {
+    return res.status(400).json({ error: 'INVALID_INPUT', message: 'Mobile number and password are required.' });
+  }
+
+  const normalizedPhone = normalizePhone(rawPhone);
+  if (!normalizedPhone) {
+    return res.status(400).json({ error: 'INVALID_PHONE', message: 'Please enter a valid 10-digit mobile number.' });
   }
 
   try {
-    const user = await db.authenticateUser({ email, password });
+    const user = await db.authenticateUser({ phone: normalizedPhone, password });
 
     // Block suspended users from logging in
     if (user.is_suspended) {
@@ -119,70 +151,18 @@ router.post('/login', authMutationLimiter, async (req, res) => {
     return res.json({
       success: true,
       sessionId: newSessionId,
-      user: { id: user.id, email: user.email, fullName: user.full_name, role: user.role || 'STUDENT' },
+      user: serializeUser(user),
       entitlement: { hasAccess }
     });
   } catch (error) {
     if (error.code === 'INVALID_CREDENTIALS') {
       return res.status(401).json({
         error: 'INVALID_CREDENTIALS',
-        message: 'Incorrect email or password. Please check your credentials and try again.'
+        message: 'Incorrect mobile number or password. Please check your credentials and try again.'
       });
     }
     console.error('[Login Error]:', error);
     return res.status(500).json({ error: 'SERVER_ERROR', message: 'Authentication failed.' });
-  }
-});
-
-// Google SSO: Authenticate or Register Student via verified OAuth
-router.post('/google-sso', authMutationLimiter, async (req, res) => {
-  const { email, fullName } = req.body;
-  if (!email) {
-    return res.status(400).json({ error: 'INVALID_INPUT', message: 'Email is required.' });
-  }
-
-  try {
-    let user = await db.getUserByEmail(email);
-    if (!user) {
-      user = await db.registerUser({
-        email,
-        password: crypto.randomBytes(16).toString('hex'),
-        fullName: fullName || email.split('@')[0]
-      });
-    }
-
-    if (user.is_suspended) {
-      return res.status(403).json({ error: 'ACCOUNT_SUSPENDED', message: 'Your student account has been suspended. Please contact platform support.' });
-    }
-
-    const rawToken = crypto.randomBytes(config.session.tokenBytes).toString('hex');
-    const deviceInfo = req.headers['user-agent'] || 'Google SSO Device';
-    const ipAddress = req.ip || req.connection?.remoteAddress || '127.0.0.1';
-
-    const { newSessionId, revokedSessionId } = await db.replaceUserSession({
-      userId: user.id,
-      rawToken,
-      deviceInfo,
-      ipAddress
-    });
-
-    if (revokedSessionId) {
-      realtime.notifySessionRevoked(revokedSessionId, 'REPLACED_BY_NEW_DEVICE');
-    }
-
-    setSessionCookie(res, rawToken);
-
-    const hasAccess = await db.hasActiveEntitlement(user.id, config.product.code);
-
-    return res.json({
-      success: true,
-      sessionId: newSessionId,
-      user: { id: user.id, email: user.email, fullName: user.full_name, role: user.role || 'STUDENT' },
-      entitlement: { hasAccess }
-    });
-  } catch (err) {
-    console.error('[Google SSO Error]:', err);
-    return res.status(500).json({ error: 'SERVER_ERROR', message: err.message || 'Google SSO authentication failed.' });
   }
 });
 
@@ -193,16 +173,7 @@ router.get('/me', requireAuth, async (req, res) => {
     const hasAccess = await db.hasActiveEntitlement(req.user.id, config.product.code);
     return res.json({
       authenticated: true,
-      user: {
-        id: req.user.id,
-        email: user?.email,
-        fullName: user?.full_name || 'NEET Aspirant',
-        role: user?.role || 'STUDENT',
-        createdAt: user?.created_at,
-        targetExamination: user?.target_examination || null,
-        accountStatus: user?.account_status || 'ACTIVE',
-        profileCompletionStatus: user?.profile_completion_status || 'INCOMPLETE'
-      },
+      user: serializeUser(user || { id: req.user.id }),
       sessionId: req.session.id,
       entitlement: { hasAccess, productCode: config.product.code }
     });
@@ -234,15 +205,7 @@ router.put('/profile', requireAuth, async (req, res) => {
     const user = await db.getUserById(req.user.id);
     return res.json({
       success: true,
-      user: {
-        id: user.id,
-        email: user.email,
-        fullName: user.full_name,
-        role: user.role,
-        targetExamination: user.target_examination,
-        accountStatus: user.account_status || 'ACTIVE',
-        profileCompletionStatus: user.profile_completion_status || 'INCOMPLETE'
-      }
+      user: serializeUser(user)
     });
   } catch (error) {
     console.error('[Update Profile Error]:', error);
@@ -268,7 +231,6 @@ router.post('/change-password', authMutationLimiter, requireAuth, async (req, re
   }
 
   try {
-    // Revoke all sessions for this user
     await db.revokeAllUserSessions(req.user.id, 'PASSWORD_CHANGED');
     res.clearCookie(config.session.cookieName, { path: '/' });
 
@@ -308,4 +270,3 @@ router.get('/session-events', requireAuth, (req, res) => {
 });
 
 module.exports = router;
-

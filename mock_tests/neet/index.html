@@ -66,9 +66,6 @@
   <!-- Pre-bundled offline diagnostic demo store (Mocks 01, 21, 41 only) -->
   <script src="demo_mocks.js"></script>
   
-  <!-- Firebase Compat SDK for Authentication -->
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 
   <!-- Google Fonts: Inter & Outfit -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3526,22 +3523,14 @@
         </div>
 
         <p id="authSubtitle" style="font-size: 0.85rem; color: #64748b; margin-bottom: 1.15rem; line-height: 1.4;">
-          Sign in to access your mock tests and saved diagnostic progress.
+          Sign in with your mobile number to access your mock tests and diagnostic progress.
         </p>
-
-        <!-- Google SSO Button -->
-        <button class="btn-secondary" id="googleSsoBtn" style="width: 100%; justify-content: center; padding: 0.72rem; margin-bottom: 0.85rem;" onclick="handleGoogleSignIn()">
-          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
-          <span id="googleBtnText">Continue with Google</span>
-        </button>
-
-        <div class="auth-divider" style="margin: 1rem 0;"><span>OR WITH EMAIL</span></div>
 
         <!-- 1. SIGN IN FORM -->
         <form id="signInForm" onsubmit="handleStudentLogin(event)" style="display: block;">
           <div style="margin-bottom: 0.9rem; text-align: left;">
-            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 0.3rem;">Email Address</label>
-            <input type="email" id="authEmail" class="form-input" placeholder="student@example.com" required style="width: 100%; box-sizing: border-box; padding: 0.72rem 0.85rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem;">
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 0.3rem;">Mobile Number</label>
+            <input type="tel" id="authPhone" class="form-input" inputmode="numeric" autocomplete="tel" maxlength="15" placeholder="10-digit mobile number (e.g. 9876543210)" required style="width: 100%; box-sizing: border-box; padding: 0.72rem 0.85rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem;">
           </div>
           <div style="margin-bottom: 1.15rem; text-align: left;">
             <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 0.3rem;">Password</label>
@@ -3568,8 +3557,8 @@
             <input type="text" id="regFullName" class="form-input" placeholder="e.g. Sanket Gupta" required style="width: 100%; box-sizing: border-box; padding: 0.72rem 0.85rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem;">
           </div>
           <div style="margin-bottom: 0.85rem; text-align: left;">
-            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 0.3rem;">Email Address</label>
-            <input type="email" id="regEmail" class="form-input" placeholder="student@example.com" required style="width: 100%; box-sizing: border-box; padding: 0.72rem 0.85rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem;">
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 0.3rem;">Mobile Number</label>
+            <input type="tel" id="regPhone" class="form-input" inputmode="numeric" autocomplete="tel" maxlength="15" placeholder="10-digit mobile number (e.g. 9876543210)" required style="width: 100%; box-sizing: border-box; padding: 0.72rem 0.85rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem;">
           </div>
           <div style="margin-bottom: 0.85rem; text-align: left;">
             <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 0.3rem;">Password (Min 6 Characters)</label>
@@ -3605,7 +3594,7 @@
           <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 1.5rem; text-align: left;">
             <div style="font-size: 0.72rem; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.25rem;">Authenticated Student</div>
             <div id="authSuccessUserName" style="font-size: 0.95rem; font-weight: 700; color: #0f172a;"></div>
-            <div id="authSuccessUserEmail" style="font-size: 0.82rem; color: #059669; font-weight: 600;"></div>
+            <div id="authSuccessUserContact" style="font-size: 0.82rem; color: #059669; font-weight: 600;"></div>
           </div>
           <button type="button" class="btn-primary" onclick="proceedToDashboardFromSuccess()" style="width: 100%; justify-content: center; padding: 0.80rem; font-size: 0.95rem; font-weight: 700; border-radius: 8px;">
             Continue to Dashboard &rarr;
@@ -3847,34 +3836,7 @@
     window.RAZORPAY_KEY_ID = localStorage.getItem('scale_razorpay_key') || "rzp_live_Tln6miI6q4JfC1";
     // ==========================================
 
-    // Firebase Configuration for scaletestseries
-    const firebaseConfig = {
-      projectId: "scaletestseries",
-      appId: "1:996500881147:web:6bb72d3ab1bc97af9d3a5e",
-      storageBucket: "scaletestseries.firebasestorage.app",
-      apiKey: "AIzaSyC9w0lJHwIddjKy2HSEWJlFedP-RQIMswE",
-      authDomain: "scaletestseries.firebaseapp.com",
-      messagingSenderId: "996500881147",
-      measurementId: "G-M9FCSQBN3D"
-    };
 
-    let fbAuth = null;
-    try {
-      if (window.firebase) {
-        firebase.initializeApp(firebaseConfig);
-        fbAuth = firebase.auth();
-        fbAuth.onAuthStateChanged((firebaseUser) => {
-          // Only update UI from Firebase if we don't have a backend session
-          // Backend session (via checkServerSession) takes priority
-          if (firebaseUser && !currentUser) {
-            updateAuthUI({ email: firebaseUser.email, fullName: firebaseUser.displayName || firebaseUser.email.split('@')[0] });
-          }
-          // Don't call updateAuthUI(null) here — let checkServerSession() handle session state
-        });
-      }
-    } catch (e) {
-      console.warn("Firebase Auth init fallback:", e);
-    }
 
     // App State
     let currentMock = 1;
@@ -3950,11 +3912,11 @@
     // Dynamic Personalized Watermarks (Phase 6)
     function updateContentWatermarks() {
       const user = currentUser;
-      const email = user?.email || localStorage.getItem('scale_test_user') || 'Authorized NEET Student';
+      const contact = user?.phone || user?.email || localStorage.getItem('scale_test_user') || 'Authorized NEET Student';
       const fullName = user?.fullName || user?.displayName || localStorage.getItem('scale_test_user_name') || 'NEET Aspirant';
       const studentId = user?.id ? user.id.slice(0, 8).toUpperCase() : 'DEMO';
 
-      const watermarkText = `ScaleTestSeries • ${fullName} • ${email} • ID: ${studentId}`;
+      const watermarkText = `ScaleTestSeries • ${fullName} • ${contact} • ID: ${studentId}`;
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="240"><text x="20" y="140" fill="%230f172a" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" transform="rotate(-25 210 120)">${watermarkText}</text></svg>`;
       const dataUri = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
 
@@ -4016,7 +3978,6 @@
       try {
         await apiRequest('/api/auth/logout', { method: 'POST' });
       } catch {}
-      try { if (fbAuth) await fbAuth.signOut(); } catch {}
       // Session cookie cleared by backend
       localStorage.removeItem('scale_test_user');
       localStorage.removeItem('scale_test_user_name');
@@ -4084,8 +4045,8 @@
 
       if (user) {
         currentUser = user;
-        const email = user.email || localStorage.getItem('scale_test_user') || 'Student';
-        const fullName = user.fullName || user.displayName || localStorage.getItem('scale_test_user_name') || email.split('@')[0];
+        const contact = user.phone || user.email || localStorage.getItem('scale_test_user') || 'Student';
+        const fullName = user.fullName || user.displayName || localStorage.getItem('scale_test_user_name') || 'NEET Aspirant';
         const initials = fullName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'ST';
 
         const profilePillHtml = `
@@ -4104,7 +4065,7 @@
             <div id="studentMenuDropdown" style="display: none; position: absolute; right: 0; top: 115%; width: 220px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.12); padding: 0.85rem; z-index: 9999;">
               <div style="padding-bottom: 0.6rem; border-bottom: 1px solid #f1f5f9; margin-bottom: 0.6rem;">
                 <div style="font-size: 0.88rem; font-weight: 700; color: #0f172a;">${escapeHtml(fullName)}</div>
-                <div style="font-size: 0.72rem; color: #64748b; word-break: break-all;">${escapeHtml(email)}</div>
+                <div style="font-size: 0.72rem; color: #64748b; word-break: break-all;">${escapeHtml(contact)}</div>
               </div>
               <div style="font-size: 0.75rem; color: #334155; margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
                 <span>Plan:</span>
@@ -4251,13 +4212,8 @@
       const successView = document.getElementById('authSuccessView');
       const modalTitle = document.getElementById('authModalTitle');
       const subTitle = document.getElementById('authSubtitle');
-      const googleBtnText = document.getElementById('googleBtnText');
-      const googleBtn = document.getElementById('googleSsoBtn');
-      const divider = document.querySelector('.auth-divider');
 
       if (successView) successView.style.display = 'none';
-      if (googleBtn) googleBtn.style.display = 'inline-flex';
-      if (divider) divider.style.display = 'flex';
       if (tabSignInBtn && tabSignInBtn.parentElement) tabSignInBtn.parentElement.style.display = 'flex';
       if (subTitle) subTitle.style.display = 'block';
 
@@ -4275,8 +4231,7 @@
         if (signInForm) signInForm.style.display = 'block';
         if (signUpForm) signUpForm.style.display = 'none';
         if (modalTitle) modalTitle.innerText = 'Student Sign In';
-        if (subTitle) subTitle.innerText = 'Sign in to access your mock tests and saved diagnostic progress.';
-        if (googleBtnText) googleBtnText.innerText = 'Continue with Google';
+        if (subTitle) subTitle.innerText = 'Sign in with your mobile number to access your mock tests and diagnostic progress.';
       } else {
         if (tabSignUpBtn) {
           tabSignUpBtn.style.background = '#ffffff';
@@ -4291,9 +4246,16 @@
         if (signInForm) signInForm.style.display = 'none';
         if (signUpForm) signUpForm.style.display = 'block';
         if (modalTitle) modalTitle.innerText = 'Create Student Profile';
-        if (subTitle) subTitle.innerText = 'Create your account to track scores, unlock 60 full mocks, and get AI analytics.';
-        if (googleBtnText) googleBtnText.innerText = 'Sign Up with Google';
+        if (subTitle) subTitle.innerText = 'Create your account with your mobile number to track scores and unlock 60 full mocks.';
       }
+    }
+
+    function normalizeMobileClient(raw) {
+      const cleaned = String(raw || '').trim().replace(/[\s()-]/g, '');
+      const indian = cleaned.match(/^(?:\+91|91|0)?([6-9]\d{9})$/);
+      if (indian) return indian[1];
+      if (/^\+?[1-9]\d{9,14}$/.test(cleaned)) return cleaned;
+      return null;
     }
 
     function showAuthSuccessScreen(user) {
@@ -4305,21 +4267,17 @@
       const successView = document.getElementById('authSuccessView');
       const modalTitle = document.getElementById('authModalTitle');
       const subTitle = document.getElementById('authSubtitle');
-      const googleBtn = document.getElementById('googleSsoBtn');
-      const divider = document.querySelector('.auth-divider');
 
       if (tabSignInBtn && tabSignInBtn.parentElement) tabSignInBtn.parentElement.style.display = 'none';
       if (signInForm) signInForm.style.display = 'none';
       if (signUpForm) signUpForm.style.display = 'none';
-      if (googleBtn) googleBtn.style.display = 'none';
-      if (divider) divider.style.display = 'none';
       if (subTitle) subTitle.style.display = 'none';
 
       if (modalTitle) modalTitle.innerText = 'Welcome to Scale Test Series';
       const nameEl = document.getElementById('authSuccessUserName');
-      const emailEl = document.getElementById('authSuccessUserEmail');
-      if (nameEl) nameEl.innerText = user.fullName || user.email.split('@')[0];
-      if (emailEl) emailEl.innerText = user.email;
+      const contactEl = document.getElementById('authSuccessUserContact');
+      if (nameEl) nameEl.innerText = user.fullName || 'NEET Aspirant';
+      if (contactEl) contactEl.innerText = user.phone || user.email || '';
 
       if (successView) successView.style.display = 'block';
     }
@@ -4329,83 +4287,22 @@
       showExamWorkspace();
     }
 
-    async function handleGoogleSignIn() {
-      const btn = document.getElementById('googleSsoBtn');
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:8px;">Connecting to Google...</span>`;
-      }
-
-      try {
-        if (fbAuth) {
-          const provider = new firebase.auth.GoogleAuthProvider();
-          provider.addScope('profile');
-          provider.addScope('email');
-          const res = await fbAuth.signInWithPopup(provider);
-          const user = res.user;
-
-          // Sync with Supabase PostgreSQL via Backend API & acquire single-device token
-          const ssoRes = await apiRequest('/api/auth/google-sso', {
-            method: 'POST',
-            body: JSON.stringify({
-              email: user.email,
-              fullName: user.displayName || user.email.split('@')[0]
-            })
-          });
-
-          if (ssoRes.ok && ssoRes.data?.success) {
-            // Session cookie set by backend via HttpOnly cookie
-            if (ssoRes.data.user) {
-              localStorage.setItem('scale_student_profile', JSON.stringify(ssoRes.data.user));
-              localStorage.setItem('scale_test_user_name', ssoRes.data.user.fullName);
-            }
-            if (ssoRes.data.entitlement?.hasAccess) {
-              isUserPaid = true;
-              localStorage.setItem('scale_test_series_paid', 'true');
-            }
-          }
-
-          localStorage.setItem('scale_test_user', user.email);
-          showToast(`Welcome back, ${user.displayName || user.email}! 👋`, 'success');
-          closeAuthModal();
-          updateAuthUI({ email: user.email, fullName: user.displayName || user.email.split('@')[0] });
-          await checkServerSession();
-        } else {
-          showToast('Google Sign-In is not available. Please sign in with email.', 'error');
-        }
-      } catch (err) {
-        console.error('Google SSO Error:', err);
-        if (err.code === 'auth/popup-closed-by-user') {
-          showToast('Sign-in cancelled.', 'info');
-        } else if (err.code === 'auth/unauthorized-domain') {
-          showToast('Domain not authorized in Firebase. Please sign in with Email.', 'error');
-        } else {
-          showToast(err.message || 'Google sign-in error.', 'error');
-        }
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg> <span id="googleBtnText">Continue with Google</span>`;
-        }
-      }
-    }
-
     async function handleStudentLogin(e) {
       e.preventDefault();
       clearLoginFormError();
-      const emailInput = document.getElementById('authEmail');
+      const phoneInput = document.getElementById('authPhone');
       const passInput = document.getElementById('authPassword');
-      const email = emailInput ? emailInput.value.trim() : '';
+      const rawPhone = phoneInput ? phoneInput.value.trim() : '';
       const pass = passInput ? passInput.value : '';
       const btn = document.getElementById('authSubmitBtn');
 
-      // Client-side validations with required error messages (Phase 2)
-      if (!email) {
-        showLoginFormError('Please enter your email address.');
+      if (!rawPhone) {
+        showLoginFormError('Please enter your mobile number.');
         return;
       }
-      if (!/^[^s@]+@[^s@]+.[^s@]+$/.test(email)) {
-        showLoginFormError('Please enter a valid email address.');
+      const phone = normalizeMobileClient(rawPhone);
+      if (!phone) {
+        showLoginFormError('Please enter a valid 10-digit mobile number.');
         return;
       }
       if (!pass) {
@@ -4418,20 +4315,20 @@
       try {
         const res = await apiRequest('/api/auth/login', {
           method: 'POST',
-          body: JSON.stringify({ email, password: pass })
+          body: JSON.stringify({ phone, password: pass })
         });
 
         if (res.ok && res.data.success) {
           const user = res.data.user;
           currentUser = user;
-          localStorage.setItem('scale_test_user', user.email);
-          localStorage.setItem('scale_test_user_name', user.fullName || email.split('@')[0]);
+          localStorage.setItem('scale_test_user', user.phone || phone);
+          localStorage.setItem('scale_test_user_name', user.fullName || 'NEET Aspirant');
           localStorage.setItem('scale_student_profile', JSON.stringify(user));
           if (res.data.entitlement?.hasAccess) {
             isUserPaid = true;
             localStorage.setItem('scale_test_series_paid', 'true');
           }
-          showToast(`Welcome back, ${user.fullName || email}! Active on 1 device.`, 'success');
+          showToast(`Welcome back, ${user.fullName || user.phone || phone}! Active on 1 device.`, 'success');
           closeAuthModal();
           updateAuthUI(user);
           updatePurchaseUI(isUserPaid);
@@ -4440,9 +4337,8 @@
           return;
         }
 
-        // Invalid credentials or suspended account error display inside login form
         if (res.status === 401 || res.data?.error === 'INVALID_CREDENTIALS') {
-          showLoginFormError('Incorrect email or password. Please check your credentials and try again.');
+          showLoginFormError('Incorrect mobile number or password. Please check your credentials and try again.');
         } else if (res.status === 403 || res.data?.error === 'ACCOUNT_SUSPENDED') {
           showLoginFormError('Your account is currently suspended. Please contact support.');
         } else {
@@ -4459,22 +4355,22 @@
       e.preventDefault();
       clearRegisterFormError();
       const fullName = document.getElementById('regFullName').value.trim();
-      const email = document.getElementById('regEmail').value.trim();
+      const rawPhone = document.getElementById('regPhone').value.trim();
       const pass = document.getElementById('regPassword').value;
-      const targetExam = 'NEET Aspirant'; // Enforce only NEET Aspirant
+      const targetExam = 'NEET Aspirant';
       const btn = document.getElementById('regSubmitBtn');
 
-      // Client-side validations (Phase 1 & 2)
       if (!fullName) {
         showRegisterFormError('Please enter your full name.');
         return;
       }
-      if (!email) {
-        showRegisterFormError('Please enter your email address.');
+      if (!rawPhone) {
+        showRegisterFormError('Please enter your mobile number.');
         return;
       }
-      if (!/^[^s@]+@[^s@]+.[^s@]+$/.test(email)) {
-        showRegisterFormError('Please enter a valid email address.');
+      const phone = normalizeMobileClient(rawPhone);
+      if (!phone) {
+        showRegisterFormError('Please enter a valid 10-digit mobile number.');
         return;
       }
       if (!pass) {
@@ -4491,26 +4387,25 @@
       try {
         const res = await apiRequest('/api/auth/register', {
           method: 'POST',
-          body: JSON.stringify({ fullName, email, password: pass, targetExamination: targetExam, targetStudent: targetExam })
+          body: JSON.stringify({ fullName, phone, password: pass, targetExamination: targetExam, targetStudent: targetExam })
         });
 
         if (res.ok && res.data.success) {
           const user = res.data.user;
           currentUser = user;
-          localStorage.setItem('scale_test_user', user.email);
+          localStorage.setItem('scale_test_user', user.phone || phone);
           localStorage.setItem('scale_test_user_name', user.fullName || fullName);
           localStorage.setItem('scale_student_profile', JSON.stringify(user));
           updateAuthUI(user);
           updatePurchaseUI(isUserPaid);
           updateContentWatermarks();
 
-          // Phase 1 requirement: Show post-registration success screen with Next Step button
           showAuthSuccessScreen(user);
           await checkServerSession();
           return;
         }
 
-        showRegisterFormError(res.data?.message || 'Registration failed. Email may already be registered.');
+        showRegisterFormError(res.data?.message || 'Registration failed. Mobile number may already be registered.');
       } catch (err) {
         showRegisterFormError('Unable to connect. Please try again.');
       } finally {
@@ -4570,7 +4465,7 @@
         order_id: orderId,
         prefill: {
           email: user.email || '',
-          contact: ''
+          contact: user.phone || ''
         },
         theme: { color: '#059669' },
         modal: {
@@ -4659,7 +4554,7 @@
       `,
       privacy: `
         <h4>1. Information We Collect</h4>
-        <p>We collect basic student profile information including your email address and authentication credentials via Firebase Authentication to personalize test progress and verify purchase transactions.</p>
+        <p>We collect basic student profile information including your mobile number and authentication credentials to personalize test progress and verify purchase transactions.</p>
         <br>
         <h4>2. Data Security & Storage</h4>
         <p>We do not store credit card or UPI credentials on our servers. All financial transactions are processed securely through certified Indian payment gateway providers. We do not sell or rent personal information to third parties.</p>
