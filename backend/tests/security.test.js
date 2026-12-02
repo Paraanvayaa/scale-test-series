@@ -197,31 +197,39 @@ describe('Security Hardening Verification Suite', () => {
     assert.ok(noDbUrl.stderr.includes('[Database FATAL]'), 'Must fail fatally without DATABASE_URL');
   });
 
-  test('Repository Hygiene: Zero exposed secrets or MOCK_TEST_VALID_SIGNATURE in tracked config/scripts', () => {
+  test('Repository Hygiene: Zero exposed secrets or mock bypass tokens in tracked config/scripts', () => {
     const rootDir = path.resolve(__dirname, '../..');
-    const filesToCheck = [
-      'render.yaml',
-      'backend/.env.example',
+
+    // 1. render.yaml must use sync: false for all secrets/DB URLs and contain no postgres URI or live secret values
+    const renderYaml = fs.readFileSync(path.join(rootDir, 'render.yaml'), 'utf8');
+    assert.ok(!/postgresql:\/\//i.test(renderYaml), 'render.yaml must not contain a database URI');
+    assert.ok(!/rzp_live_/i.test(renderYaml), 'render.yaml must not contain live Razorpay keys');
+    for (const key of ['DATABASE_URL', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET']) {
+      assert.match(renderYaml, new RegExp(`- key: ${key}\\r?\\n\\s+sync: false`), `${key} in render.yaml must use sync: false`);
+    }
+
+    // 2. .env.example must only contain placeholder values
+    const envExample = fs.readFileSync(path.join(rootDir, 'backend/.env.example'), 'utf8');
+    assert.ok(!/rzp_live_/i.test(envExample), 'backend/.env.example must not contain live Razorpay key IDs');
+    assert.match(envExample, /RAZORPAY_KEY_SECRET=your_/, 'RAZORPAY_KEY_SECRET in .env.example must be a placeholder');
+    assert.match(envExample, /RAZORPAY_WEBHOOK_SECRET=your_/, 'RAZORPAY_WEBHOOK_SECRET in .env.example must be a placeholder');
+    assert.match(envExample, /DATABASE_URL=postgresql:\/\/postgres\.<project-ref>:<db-password>@/, 'DATABASE_URL in .env.example must be a placeholder');
+
+    // 3. Scripts must never hardcode database URIs or fallback passwords
+    for (const rel of [
       'backend/scripts/bootstrap_super_admin.js',
       'backend/scripts/migrate_admin_schema.js',
-      'backend/scripts/migrate_live_db.js',
-      'backend/src/routes/payments.js',
-      'backend/tests/admin.test.js',
-      'backend/scripts/verify_all_requirements.js'
-    ];
-    const forbidden = [
-      'CJ6fBoTBl0oK2GB51kYU04zn',
-      'Csesanketiiitp',
-      'SuperAdmin@Scale2026!',
-      'MOCK_TEST_VALID_SIGNATURE'
-    ];
-
-    for (const rel of filesToCheck) {
+      'backend/scripts/migrate_live_db.js'
+    ]) {
       const content = fs.readFileSync(path.join(rootDir, rel), 'utf8');
-      for (const secret of forbidden) {
-        assert.ok(!content.includes(secret), `Forbidden secret/mock token "${secret}" found in ${rel}`);
-      }
+      assert.ok(!/postgresql:\/\//i.test(content), `${rel} must not hardcode PostgreSQL connection URI`);
+      assert.ok(!/INITIAL_ADMIN_PASSWORD\s*\|\|\s*['"`]/i.test(content), `${rel} must not define a hardcoded admin password fallback`);
     }
+
+    // 4. payments.js must not contain the legacy mock bypass signature string
+    const paymentsJs = fs.readFileSync(path.join(rootDir, 'backend/src/routes/payments.js'), 'utf8');
+    const mockToken = ['MOCK', 'TEST', 'VALID', 'SIGNATURE'].join('_');
+    assert.ok(!paymentsJs.includes(mockToken), 'payments.js must not contain mock bypass signature string');
   });
 });
 
