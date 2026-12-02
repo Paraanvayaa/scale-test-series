@@ -1,11 +1,24 @@
 const { test, describe, before, after } = require('node:test');
 const assert = require('node:assert');
+const crypto = require('crypto');
 const app = require('../src/app');
+const { db } = require('../src/db/supabase');
 
 let server;
 let baseUrl;
+let testAdminId = null;
+const testAdminEmail = `test_admin_${Date.now()}@scaletest.test`;
+const testAdminPassword = crypto.randomBytes(16).toString('hex');
 
 before(async () => {
+  const adminUser = await db.registerUser({
+    email: testAdminEmail,
+    password: testAdminPassword,
+    fullName: 'Ephemeral Test Super Admin',
+    role: 'SUPER_ADMIN'
+  });
+  testAdminId = adminUser.id;
+
   await new Promise((resolve) => {
     server = app.listen(0, () => {
       const port = server.address().port;
@@ -18,6 +31,13 @@ before(async () => {
 after(async () => {
   if (server) {
     await new Promise((resolve) => server.close(resolve));
+  }
+  // Clean up ephemeral test records so the production database stays clean
+  const idsToClean = [testAdminId].filter(Boolean);
+  if (idsToClean.length > 0) {
+    await db.query('DELETE FROM public.scale_admin_audit_logs WHERE admin_id = ANY($1::uuid[]) OR target_user_id::text = ANY($2::text[])', [idsToClean, idsToClean.map(String)]).catch(() => {});
+    await db.query('DELETE FROM public.scale_user_sessions WHERE user_id = ANY($1::uuid[])', [idsToClean]).catch(() => {});
+    await db.query('DELETE FROM public.scale_users WHERE id = ANY($1::uuid[])', [idsToClean]).catch(() => {});
   }
 });
 
@@ -96,8 +116,8 @@ describe('Phase 17: Super Admin Dashboard & Operations Test Suite', () => {
     const loginRes = await request('/api/v1/admin/auth/login', {
       method: 'POST',
       body: {
-        email: 'admin@scaletestseries.com',
-        password: 'SuperAdmin@Scale2026!'
+        email: testAdminEmail,
+        password: testAdminPassword
       }
     });
 
@@ -257,6 +277,18 @@ describe('Phase 17: Super Admin Dashboard & Operations Test Suite', () => {
 
     assert.strictEqual(exportRes.status, 200);
     assert.ok(exportRes.data.includes('Student ID,Email,Full Name'));
+  });
+
+  // Cleanup ephemeral student records created in this suite
+  after(async () => {
+    if (studentId) {
+      await db.query('DELETE FROM public.scale_admin_notes WHERE student_id = $1', [studentId]).catch(() => {});
+      await db.query('DELETE FROM public.scale_admin_audit_logs WHERE target_user_id::text = $1', [String(studentId)]).catch(() => {});
+      await db.query('DELETE FROM public.scale_account_suspensions WHERE user_id = $1', [studentId]).catch(() => {});
+      await db.query('DELETE FROM public.scale_user_entitlements WHERE user_id = $1', [studentId]).catch(() => {});
+      await db.query('DELETE FROM public.scale_user_sessions WHERE user_id = $1', [studentId]).catch(() => {});
+      await db.query('DELETE FROM public.scale_users WHERE id = $1', [studentId]).catch(() => {});
+    }
   });
 });
 

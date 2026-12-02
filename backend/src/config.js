@@ -1,10 +1,18 @@
+const path = require('path');
 const dotenv = require('dotenv');
-dotenv.config();
+
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+
+const extraOrigins = (process.env.ALLOWED_ORIGINS || '')
+  .split(',')
+  .map(o => o.trim())
+  .filter(Boolean);
 
 const config = {
   port: parseInt(process.env.PORT || '4000', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
   frontendOrigin: process.env.FRONTEND_ORIGIN || 'https://scaletestseries.web.app',
+  allowedOrigins: extraOrigins,
 
   // Product & Pricing Configuration (Server-Side Source of Truth)
   product: {
@@ -15,18 +23,19 @@ const config = {
     freeDemoMocks: [1, 21, 41]
   },
 
-  // Supabase Configuration
+  // Supabase & PostgreSQL Configuration (Mandatory - No In-Memory Fallback)
   supabase: {
-    url: process.env.SUPABASE_URL || 'https://mock-supabase.local',
-    anonKey: process.env.SUPABASE_ANON_KEY || 'mock-anon-key',
-    serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || 'mock-service-role-key'
+    url: process.env.SUPABASE_URL || '',
+    anonKey: process.env.SUPABASE_ANON_KEY || '',
+    serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
+    databaseUrl: process.env.DATABASE_URL || ''
   },
 
   // Razorpay Configuration
   razorpay: {
-    keyId: process.env.RAZORPAY_KEY_ID || 'rzp_test_placeholder',
-    keySecret: process.env.RAZORPAY_KEY_SECRET || 'secret_placeholder',
-    webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || 'webhook_secret_placeholder'
+    keyId: process.env.RAZORPAY_KEY_ID || '',
+    keySecret: process.env.RAZORPAY_KEY_SECRET || '',
+    webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || ''
   },
 
   // Application Session & Cookie Settings
@@ -38,4 +47,3 @@ const config = {
 };
 
 module.exports = config;
-

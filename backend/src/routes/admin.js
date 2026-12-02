@@ -3,9 +3,13 @@ const crypto = require('crypto');
 const config = require('../config');
 const { db } = require('../db/supabase');
 const { requireAdmin, requireSuperAdmin } = require('../middleware/adminAuth');
+const { adminApiLimiter, adminLoginLimiter } = require('../middleware/rateLimit');
 const realtime = require('../realtime');
 
 const router = express.Router();
+
+// Apply rate limiting across all admin endpoints
+router.use(adminApiLimiter);
 
 function setSessionCookie(res, rawToken) {
   res.cookie(config.session.cookieName, rawToken, {
@@ -21,8 +25,8 @@ function setSessionCookie(res, rawToken) {
 // ADMIN AUTHENTICATION
 // ====================================================================
 
-// 1. Admin Login (Dedicated, role-verified, rate-safe)
-router.post('/auth/login', async (req, res) => {
+// 1. Admin Login (Dedicated, role-verified, rate-limited)
+router.post('/auth/login', adminLoginLimiter, async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) {
     return res.status(400).json({ error: 'INVALID_INPUT', message: 'Email and password are required.' });

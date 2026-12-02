@@ -3,9 +3,11 @@ const assert = require('node:assert');
 const crypto = require('crypto');
 const app = require('../src/app');
 const config = require('../src/config');
+const { db } = require('../src/db/supabase');
 
 let server;
 let baseUrl;
+const createdUserIds = [];
 
 before(async () => {
   await new Promise((resolve) => {
@@ -21,6 +23,14 @@ after(async () => {
   if (server) {
     await new Promise((resolve) => server.close(resolve));
   }
+  if (createdUserIds.length > 0) {
+    await db.query('DELETE FROM public.scale_payments WHERE order_id IN (SELECT order_id FROM public.scale_orders WHERE user_id = ANY($1::uuid[]))', [createdUserIds]).catch(() => {});
+    await db.query('DELETE FROM public.scale_user_entitlements WHERE user_id = ANY($1::uuid[])', [createdUserIds]).catch(() => {});
+    await db.query('DELETE FROM public.scale_orders WHERE user_id = ANY($1::uuid[])', [createdUserIds]).catch(() => {});
+    await db.query('DELETE FROM public.scale_user_sessions WHERE user_id = ANY($1::uuid[])', [createdUserIds]).catch(() => {});
+    await db.query('DELETE FROM public.scale_users WHERE id = ANY($1::uuid[])', [createdUserIds]).catch(() => {});
+  }
+  await db.pool.end().catch(() => {});
 });
 
 // Helper for making requests with cookies
@@ -91,6 +101,7 @@ describe('Phase 18 & Phase 21: Live Supabase PostgreSQL & Razorpay Production Ac
     assert.ok(res.sessionCookie, 'Must set HttpOnly app_session cookie');
 
     studentUser = res.data.user;
+    createdUserIds.push(studentUser.id);
     deviceASessionToken = res.sessionCookie;
   });
 
@@ -244,6 +255,7 @@ describe('Phase 18 & Phase 21: Live Supabase PostgreSQL & Razorpay Production Ac
       body: { email: `live_student_recovery_${Date.now()}@test.com`, password: 'Password123!' }
     });
     const student2Cookie = student2Res.sessionCookie;
+    if (student2Res.data?.user?.id) createdUserIds.push(student2Res.data.user.id);
 
     const orderRes = await request('/api/payments/create-order', {
       method: 'POST',

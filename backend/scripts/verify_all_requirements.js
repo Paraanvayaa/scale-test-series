@@ -1,6 +1,8 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const { db } = require('../src/db/supabase');
 
 function request(options, body = null) {
   return new Promise((resolve, reject) => {
@@ -104,8 +106,17 @@ async function runTests() {
     process.exit(1);
   }
 
-  // TEST 5: Admin Login
+  // TEST 5: Admin Login (using ephemeral test super admin provisioned via DB)
   console.log('\n[Test 5] Logging in as Super Admin...');
+  const testAdminEmail = `verify_admin_${Date.now()}@scaletest.test`;
+  const testAdminPassword = crypto.randomBytes(16).toString('hex');
+  const adminRecord = await db.registerUser({
+    email: testAdminEmail,
+    password: testAdminPassword,
+    fullName: 'Verification Super Admin',
+    role: 'SUPER_ADMIN'
+  });
+
   const adminLoginRes = await request({
     hostname: 'localhost',
     port: 4000,
@@ -113,8 +124,8 @@ async function runTests() {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' }
   }, {
-    email: 'admin@scaletestseries.com',
-    password: 'SuperAdmin@Scale2026!'
+    email: testAdminEmail,
+    password: testAdminPassword
   });
 
   if (adminLoginRes.status !== 200 || !adminLoginRes.data.success) {
@@ -305,6 +316,19 @@ async function runTests() {
     console.error('  FAIL: HTML files are not identical!');
     process.exit(1);
   }
+
+  // Cleanup ephemeral verification records
+  const cleanupIds = [studentId, adminRecord?.id].filter(Boolean);
+  if (cleanupIds.length > 0) {
+    await db.query('DELETE FROM public.scale_content_access_logs WHERE user_id = ANY($1::uuid[])', [cleanupIds]).catch(() => {});
+    await db.query('DELETE FROM public.scale_admin_audit_logs WHERE admin_id = ANY($1::uuid[]) OR target_user_id::text = ANY($2::text[])', [cleanupIds, cleanupIds.map(String)]).catch(() => {});
+    await db.query('DELETE FROM public.scale_account_suspensions WHERE user_id = ANY($1::uuid[])', [cleanupIds]).catch(() => {});
+    await db.query('DELETE FROM public.scale_user_entitlements WHERE user_id = ANY($1::uuid[])', [cleanupIds]).catch(() => {});
+    await db.query('DELETE FROM public.scale_user_sessions WHERE user_id = ANY($1::uuid[])', [cleanupIds]).catch(() => {});
+    await db.query('DELETE FROM public.scale_admin_notifications WHERE related_user_id = ANY($1::uuid[])', [cleanupIds]).catch(() => {});
+    await db.query('DELETE FROM public.scale_users WHERE id = ANY($1::uuid[])', [cleanupIds]).catch(() => {});
+  }
+  await db.pool.end().catch(() => {});
 
   console.log('\n========================================================');
   console.log('ALL 16 VERIFICATION TESTS PASSED PERFECTLY!');

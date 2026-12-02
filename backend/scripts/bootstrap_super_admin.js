@@ -1,17 +1,29 @@
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 const { Client } = require('pg');
 const crypto = require('crypto');
 
-const connectionString = 'postgresql://postgres.xkemqdthtkkfxaltigii:Csesanketiiitp%231@aws-0-ap-northeast-1.pooler.supabase.com:6543/postgres';
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  console.error('[Bootstrap Error] DATABASE_URL environment variable is required. Configure it in backend/.env or your shell environment.');
+  process.exit(1);
+}
 
 async function main() {
+  const adminEmail = (process.env.INITIAL_ADMIN_EMAIL || 'admin@scaletestseries.com').toLowerCase().trim();
+  const adminPassword = process.env.INITIAL_ADMIN_PASSWORD;
+  const fullName = process.env.INITIAL_ADMIN_NAME || 'Platform Super Administrator';
+
+  if (!adminPassword || adminPassword.length < 12) {
+    console.error('[Bootstrap Error] INITIAL_ADMIN_PASSWORD environment variable is required and must be at least 12 characters long.');
+    console.error('Example: INITIAL_ADMIN_PASSWORD="<strong-random-password>" node scripts/bootstrap_super_admin.js');
+    process.exit(1);
+  }
+
   const client = new Client({
     connectionString,
     ssl: { rejectUnauthorized: false }
   });
-
-  const adminEmail = (process.env.INITIAL_ADMIN_EMAIL || 'admin@scaletestseries.com').toLowerCase().trim();
-  const adminPassword = process.env.INITIAL_ADMIN_PASSWORD || 'SuperAdmin@Scale2026!';
-  const fullName = 'Platform Super Administrator';
 
   const passwordHash = crypto.createHash('sha256').update(adminPassword).digest('hex');
 
@@ -60,8 +72,8 @@ async function main() {
   console.log('====================================================');
   console.log(' Super Admin Provisioned Successfully');
   console.log(` Email:    ${adminEmail}`);
-  console.log(` Password: ${adminPassword}`);
-  console.log(` Role:     SUPER_ADMIN`);
+  console.log(' Password: [REDACTED - loaded from INITIAL_ADMIN_PASSWORD]');
+  console.log(' Role:     SUPER_ADMIN');
   console.log('====================================================');
 
   await client.end();
@@ -71,4 +83,3 @@ main().catch(err => {
   console.error('Bootstrap failed:', err);
   process.exit(1);
 });
-

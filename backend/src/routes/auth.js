@@ -3,9 +3,13 @@ const crypto = require('crypto');
 const config = require('../config');
 const { db } = require('../db/supabase');
 const { requireAuth } = require('../middleware/auth');
+const { authGeneralLimiter, authMutationLimiter } = require('../middleware/rateLimit');
 const realtime = require('../realtime');
 
 const router = express.Router();
+
+// Apply general rate limit across all /api/auth endpoints
+router.use(authGeneralLimiter);
 
 // Helper: Set Secure HttpOnly Session Cookie
 function setSessionCookie(res, rawToken) {
@@ -19,7 +23,7 @@ function setSessionCookie(res, rawToken) {
 }
 
 // 1. Register User (Supabase Auth identity + Single Device Session)
-router.post('/register', async (req, res) => {
+router.post('/register', authMutationLimiter, async (req, res) => {
   const { email, password, fullName, targetExamination, targetStudent } = req.body;
   if (!email || !password) {
     return res.status(400).json({ error: 'INVALID_INPUT', message: 'Email and password are required.' });
@@ -72,7 +76,7 @@ router.post('/register', async (req, res) => {
 });
 
 // 2. Login User (Enforces Atomic Single-Device Session Replacement!)
-router.post('/login', async (req, res) => {
+router.post('/login', authMutationLimiter, async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) {
     return res.status(400).json({ error: 'INVALID_INPUT', message: 'Email and password are required.' });
@@ -131,7 +135,7 @@ router.post('/login', async (req, res) => {
 });
 
 // Google SSO: Authenticate or Register Student via verified OAuth
-router.post('/google-sso', async (req, res) => {
+router.post('/google-sso', authMutationLimiter, async (req, res) => {
   const { email, fullName } = req.body;
   if (!email) {
     return res.status(400).json({ error: 'INVALID_INPUT', message: 'Email is required.' });
@@ -257,7 +261,7 @@ router.post('/logout', async (req, res) => {
 });
 
 // 5. Change Password (Revokes all active sessions)
-router.post('/change-password', requireAuth, async (req, res) => {
+router.post('/change-password', authMutationLimiter, requireAuth, async (req, res) => {
   const { newPassword } = req.body;
   if (!newPassword || newPassword.length < 6) {
     return res.status(400).json({ error: 'INVALID_INPUT', message: 'New password must be at least 6 characters.' });

@@ -4,15 +4,19 @@ const Razorpay = require('razorpay');
 const config = require('../config');
 const { db } = require('../db/supabase');
 const { requireAuth } = require('../middleware/auth');
+const { paymentApiLimiter } = require('../middleware/rateLimit');
 
 const router = express.Router();
 
 // Initialize Razorpay SDK instance
-let rzpInstance = null;
-const isRazorpayConfigured = config.razorpay.keyId && 
-  config.razorpay.keyId.startsWith('rzp_') && 
-  !config.razorpay.keyId.includes('placeholder');
+const isRazorpayConfigured = Boolean(
+  config.razorpay.keyId &&
+  config.razorpay.keySecret &&
+  config.razorpay.keyId.startsWith('rzp_') &&
+  !config.razorpay.keyId.includes('placeholder')
+);
 
+let rzpInstance = null;
 if (isRazorpayConfigured) {
   rzpInstance = new Razorpay({
     key_id: config.razorpay.keyId,
@@ -20,8 +24,20 @@ if (isRazorpayConfigured) {
   });
 }
 
+function timingSafeHexEqual(expectedHex, providedHex) {
+  if (typeof expectedHex !== 'string' || typeof providedHex !== 'string') {
+    return false;
+  }
+  const expectedBuf = Buffer.from(expectedHex, 'utf8');
+  const providedBuf = Buffer.from(providedHex.trim(), 'utf8');
+  if (expectedBuf.length !== providedBuf.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(expectedBuf, providedBuf);
+}
+
 // 1. Create Razorpay Order (Mandatory Authentication + Server-Side Price)
-router.post('/create-order', requireAuth, async (req, res) => {
+router.post('/create-order', paymentApiLimiter, requireAuth, async (req, res) => {
   try {
     const userId = req.user.id;
 
@@ -32,6 +48,13 @@ router.post('/create-order', requireAuth, async (req, res) => {
         alreadyPurchased: true,
         hasAccess: true,
         message: 'You already have active lifetime access to all 60 mock examinations.'
+      });
+    }
+
+    if (config.nodeEnv === 'production' && !rzpInstance) {
+      return res.status(503).json({
+        error: 'PAYMENT_GATEWAY_NOT_CONFIGURED',
+        message: 'Payment gateway credentials are not configured on the server.'
       });
     }
 
@@ -52,7 +75,7 @@ router.post('/create-order', requireAuth, async (req, res) => {
       });
       orderId = order.id;
     } else {
-      // Deterministic order ID generation for development / testing
+      // Deterministic order ID generation for local development / non-production tests
       orderId = `order_test_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
     }
 
@@ -83,12 +106,22 @@ router.post('/create-order', requireAuth, async (req, res) => {
   }
 });
 
-// 2. Server-Side Payment Verification (HMAC Signature & Captured Status)
-router.post('/verify', requireAuth, async (req, res) => {
+// 2. Server-Side Payment Verification (Mandatory HMAC SHA-256 Signature)
+router.post('/verify', paymentApiLimiter, requireAuth, async (req, res) => {
   const { orderId, paymentId, signature } = req.body;
 
-  if (!orderId || !paymentId) {
-    return res.status(400).json({ error: 'INVALID_PAYMENT_DATA', message: 'orderId and paymentId are required.' });
+  if (!orderId || !paymentId || !signature || typeof signature !== 'string') {
+    return res.status(400).json({
+      error: 'INVALID_PAYMENT_DATA',
+      message: 'orderId, paymentId, and signature are required.'
+    });
+  }
+
+  if (!config.razorpay.keySecret) {
+    return res.status(503).json({
+      error: 'PAYMENT_GATEWAY_NOT_CONFIGURED',
+      message: 'Payment verification secret is not configured.'
+    });
   }
 
   try {
@@ -102,26 +135,14 @@ router.post('/verify', requireAuth, async (req, res) => {
       return res.status(403).json({ error: 'FORBIDDEN', message: 'Payment does not belong to this user.' });
     }
 
-    // Verify HMAC SHA-256 signature if real Razorpay credentials are configured
-    if (isRazorpayConfigured) {
-      const expectedSignature = crypto
-        .createHmac('sha256', config.razorpay.keySecret)
-        .update(`${orderId}|${paymentId}`)
-        .digest('hex');
+    // Mandatory cryptographic HMAC SHA-256 signature verification
+    const expectedSignature = crypto
+      .createHmac('sha256', config.razorpay.keySecret)
+      .update(`${orderId}|${paymentId}`)
+      .digest('hex');
 
-      if (expectedSignature !== signature) {
-        return res.status(400).json({ error: 'INVALID_SIGNATURE', message: 'Payment verification failed: signature mismatch.' });
-      }
-    } else if (signature && signature !== 'MOCK_TEST_VALID_SIGNATURE') {
-      // In test mode: allow deterministic test signature or verify standard hmac with placeholder
-      const expected = crypto
-        .createHmac('sha256', config.razorpay.keySecret)
-        .update(`${orderId}|${paymentId}`)
-        .digest('hex');
-
-      if (signature !== expected && signature !== 'MOCK_TEST_VALID_SIGNATURE') {
-        return res.status(400).json({ error: 'INVALID_SIGNATURE', message: 'Payment signature invalid.' });
-      }
+    if (!timingSafeHexEqual(expectedSignature, signature)) {
+      return res.status(400).json({ error: 'INVALID_SIGNATURE', message: 'Payment verification failed: signature mismatch.' });
     }
 
     // Idempotently activate entitlement in DB
@@ -132,7 +153,7 @@ router.post('/verify', requireAuth, async (req, res) => {
       amountPaise: order.amount_paise,
       currency: order.currency,
       method: req.body.method || 'unknown',
-      signature: signature || null,
+      signature,
       rawPayload: req.body
     });
 
@@ -152,18 +173,21 @@ router.post('/webhook', express.raw({ type: '*/*' }), async (req, res) => {
   const webhookSignature = req.headers['x-razorpay-signature'];
   const rawBody = req.body instanceof Buffer ? req.body.toString('utf8') : JSON.stringify(req.body);
 
-  if (isRazorpayConfigured) {
-    if (!webhookSignature) {
-      return res.status(400).json({ error: 'MISSING_SIGNATURE' });
-    }
-    const expected = crypto
-      .createHmac('sha256', config.razorpay.webhookSecret)
-      .update(rawBody)
-      .digest('hex');
+  if (!config.razorpay.webhookSecret) {
+    return res.status(503).json({ error: 'WEBHOOK_NOT_CONFIGURED' });
+  }
 
-    if (expected !== webhookSignature) {
-      return res.status(400).json({ error: 'INVALID_WEBHOOK_SIGNATURE' });
-    }
+  if (!webhookSignature || typeof webhookSignature !== 'string') {
+    return res.status(400).json({ error: 'MISSING_SIGNATURE' });
+  }
+
+  const expected = crypto
+    .createHmac('sha256', config.razorpay.webhookSecret)
+    .update(rawBody)
+    .digest('hex');
+
+  if (!timingSafeHexEqual(expected, webhookSignature)) {
+    return res.status(400).json({ error: 'INVALID_WEBHOOK_SIGNATURE' });
   }
 
   try {

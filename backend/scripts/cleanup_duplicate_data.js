@@ -19,7 +19,14 @@ async function cleanup() {
     const testUsersRes = await client.query(`
       SELECT id, email, full_name 
       FROM scale_users 
-      WHERE email LIKE 'verify_%' OR email LIKE 'student_%' OR email LIKE '%@example.com' OR email LIKE '%@scaletest.test'
+      WHERE email LIKE 'verify_%' 
+         OR email LIKE 'student_%' 
+         OR email LIKE 'live_aspirant_%@test.com'
+         OR email LIKE 'live_student_recovery_%@test.com'
+         OR email LIKE 'test_admin_%'
+         OR email = 'deleted_3ea095ae@deleted.scaleseries.com'
+         OR email LIKE '%@example.com' 
+         OR email LIKE '%@scaletest.test'
     `);
     const testUserIds = testUsersRes.rows.map(r => r.id);
     console.log(`Identified ${testUserIds.length} test user account(s) to remove:`);
@@ -50,6 +57,9 @@ async function cleanup() {
 
       const delProgress = await client.query('DELETE FROM scale_exam_progress WHERE user_id = ANY($1::uuid[])', [testUserIds]);
       console.log(`Deleted ${delProgress.rowCount} test progress records from scale_exam_progress.`);
+
+      const delPayments = await client.query('DELETE FROM scale_payments WHERE order_id IN (SELECT order_id FROM scale_orders WHERE user_id = ANY($1::uuid[]))', [testUserIds]);
+      console.log(`Deleted ${delPayments.rowCount} test payments from scale_payments.`);
 
       const delOrders = await client.query('DELETE FROM scale_orders WHERE user_id = ANY($1::uuid[])', [testUserIds]);
       console.log(`Deleted ${delOrders.rowCount} test orders from scale_orders.`);
