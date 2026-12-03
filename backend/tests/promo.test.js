@@ -77,7 +77,7 @@ after(async () => {
   if (createdUserIds.length > 0) {
     await db.query('DELETE FROM public.scale_admin_audit_logs WHERE admin_id = ANY($1::uuid[]) OR target_user_id::text = ANY($2::text[])', [createdUserIds, createdUserIds.map(String)]).catch(() => {});
     await db.query('DELETE FROM public.scale_user_entitlements WHERE user_id = ANY($1::uuid[])', [createdUserIds]).catch(() => {});
-    await db.query('DELETE FROM public.scale_payments WHERE user_id = ANY($1::uuid[])', [createdUserIds]).catch(() => {});
+    await db.query('DELETE FROM public.scale_payments WHERE order_id IN (SELECT order_id FROM public.scale_orders WHERE user_id = ANY($1::uuid[]))', [createdUserIds]).catch(() => {});
     await db.query('DELETE FROM public.scale_orders WHERE user_id = ANY($1::uuid[])', [createdUserIds]).catch(() => {});
     await db.query('DELETE FROM public.scale_user_sessions WHERE user_id = ANY($1::uuid[])', [createdUserIds]).catch(() => {});
     await db.query('DELETE FROM public.scale_users WHERE id = ANY($1::uuid[])', [createdUserIds]).catch(() => {});
