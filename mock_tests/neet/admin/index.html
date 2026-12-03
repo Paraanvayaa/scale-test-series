@@ -157,6 +157,70 @@
       width: 100%; max-width: 420px;
       padding: 2.25rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
     }
+    .sales-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    .form-field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 0.3rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .promo-preview-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin: 0.9rem 0;
+      font-size: 0.84rem;
+    }
+    .promo-preview-box.valid {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+    .promo-preview-box.invalid {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .admin-toast {
+      position: fixed;
+      top: 1.25rem;
+      right: 1.25rem;
+      z-index: 9999;
+      min-width: 280px;
+      max-width: 420px;
+      padding: 0.85rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.25);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .admin-toast.show { display: flex; }
+    .admin-toast.success { background: #065f46; color: #ecfdf5; border: 1px solid #10b981; }
+    .admin-toast.error { background: #991b1b; color: #fef2f2; border: 1px solid #f87171; }
+    .admin-toast.info { background: #0f172a; color: #f8fafc; border: 1px solid #475569; }
+    @media (max-width: 768px) {
+      .sales-grid-2, .form-grid-2 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -225,6 +289,7 @@
       <li><a class="sidebar-link active" onclick="switchTab('overview')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg> Overview</a></li>
       <li><a class="sidebar-link" onclick="switchTab('students')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg> Students Directory</a></li>
       <li><a class="sidebar-link" onclick="switchTab('payments')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg> Payments & Revenue</a></li>
+      <li><a class="sidebar-link" onclick="switchTab('sales')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg> Sales & Promo Codes</a></li>
 
       <li class="nav-label" style="margin-top: 1rem;">Operations & Security</li>
       <li><a class="sidebar-link" onclick="switchTab('sessions')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg> Device Sessions</a></li>
@@ -459,6 +524,297 @@
         </div>
       </section>
 
+      <!-- TAB 6: SALES & PROMO CODES -->
+      <section id="viewSales" style="display: none;">
+        <!-- 6A. SALES OVERVIEW KPIS -->
+        <div class="kpi-grid" style="margin-bottom: 1.5rem;">
+          <div class="kpi-card">
+            <div class="kpi-title">Verified Purchases</div>
+            <div class="kpi-value" id="salesKpiTotalPurchases">-</div>
+            <div class="kpi-sub" id="salesKpiPurchaseSplit">Standard: - &bull; Promo: -</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Collected Revenue</div>
+            <div class="kpi-value" style="color: var(--success-color);" id="salesKpiCollectedRevenue">₹0</div>
+            <div class="kpi-sub" id="salesKpiAvgOrder">Avg Order Value: ₹0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Total Discounts Granted</div>
+            <div class="kpi-value" style="color: #7c3aed;" id="salesKpiDiscounts">₹0</div>
+            <div class="kpi-sub">All-Access Master Pass (₹1,499 MRP)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Refunded Purchases</div>
+            <div class="kpi-value" style="color: #b91c1c;" id="salesKpiRefunds">0</div>
+            <div class="kpi-sub" id="salesKpiRefundAmount">Refunded Amount: ₹0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Salespersons / Active Codes</div>
+            <div class="kpi-value" id="salesKpiActiveCounts">0 / 0</div>
+            <div class="kpi-sub">Active Agents / Active Promo Codes</div>
+          </div>
+        </div>
+
+        <!-- 6B. CREATE & AUTO-GENERATE PROMO CODES -->
+        <div class="sales-grid-2">
+          <!-- Create Custom Promo Code -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Create Admin Promo Code</h2>
+                <p style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">Exact code is registered in DB; trailing digits automatically extract fixed ₹ discount.</p>
+              </div>
+              <span class="badge badge-info">MRP ₹1,499</span>
+            </div>
+            <form id="createPromoForm" onsubmit="handleCreatePromo(event)">
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="promoCodeInput">Promo Code *</label>
+                  <input type="text" id="promoCodeInput" class="input-sm" style="width: 100%; text-transform: uppercase; font-weight: 700;" placeholder="e.g. RAHUL500" oninput="updatePromoCreatePreview()" required>
+                </div>
+                <div class="form-field">
+                  <label for="promoSalespersonSelect">Assign Salesperson *</label>
+                  <select id="promoSalespersonSelect" class="input-sm" style="width: 100%;" required>
+                    <option value="">Select active salesperson...</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="promoMaxRedemptions">Max Redemptions (Optional)</label>
+                  <input type="number" id="promoMaxRedemptions" class="input-sm" style="width: 100%;" min="1" placeholder="Unlimited if blank">
+                </div>
+                <div class="form-field">
+                  <label for="promoStatusSelect">Initial Status</label>
+                  <select id="promoStatusSelect" class="input-sm" style="width: 100%;">
+                    <option value="active" selected>Active</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="promoValidFrom">Valid From (Optional)</label>
+                  <input type="datetime-local" id="promoValidFrom" class="input-sm" style="width: 100%;">
+                </div>
+                <div class="form-field">
+                  <label for="promoExpiresAt">Expiry Date (Optional)</label>
+                  <input type="datetime-local" id="promoExpiresAt" class="input-sm" style="width: 100%;">
+                </div>
+              </div>
+              <div id="promoLivePreview" class="promo-preview-box">
+                Enter an uppercase alphanumeric code ending in digits (e.g. <strong>RAHUL500</strong>) to preview extracted discount from ₹1,499.
+              </div>
+              <button type="submit" id="createPromoBtn" class="btn-sm btn-primary" style="width: 100%; justify-content: center; padding: 0.6rem;">
+                Create &amp; Register Promo Code
+              </button>
+            </form>
+          </div>
+
+          <!-- Auto-Generate Promo Code -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Auto-Generate Promo Code</h2>
+                <p style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">Admin-only server generator with unique suffix + trailing rupee discount.</p>
+              </div>
+              <span class="badge badge-success">Admin Only</span>
+            </div>
+            <form id="generatePromoForm" onsubmit="handleGeneratePromo(event)">
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="genPromoPrefix">Prefix (Letters Optional)</label>
+                  <input type="text" id="genPromoPrefix" class="input-sm" style="width: 100%; text-transform: uppercase;" placeholder="e.g. RAHUL or NEET" oninput="updateGeneratePreview()">
+                </div>
+                <div class="form-field">
+                  <label for="genPromoDiscount">Discount Amount (₹) *</label>
+                  <input type="number" id="genPromoDiscount" class="input-sm" style="width: 100%;" min="1" max="1498" value="500" oninput="updateGeneratePreview()" required>
+                </div>
+                <div class="form-field">
+                  <label for="genPromoSalesperson">Assign Salesperson *</label>
+                  <select id="genPromoSalesperson" class="input-sm" style="width: 100%;" required>
+                    <option value="">Select active salesperson...</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="genPromoMaxRedemptions">Max Redemptions (Optional)</label>
+                  <input type="number" id="genPromoMaxRedemptions" class="input-sm" style="width: 100%;" min="1" placeholder="Unlimited if blank">
+                </div>
+                <div class="form-field">
+                  <label for="genPromoValidFrom">Valid From (Optional)</label>
+                  <input type="datetime-local" id="genPromoValidFrom" class="input-sm" style="width: 100%;">
+                </div>
+                <div class="form-field">
+                  <label for="genPromoExpiresAt">Expiry Date (Optional)</label>
+                  <input type="datetime-local" id="genPromoExpiresAt" class="input-sm" style="width: 100%;">
+                </div>
+              </div>
+              <div id="genPromoLivePreview" class="promo-preview-box valid">
+                Preview: Code ending with <strong>500</strong> &rarr; Standard ₹1,499 - ₹500 Discount = <strong>₹999 Final Price</strong>
+              </div>
+              <button type="submit" id="genPromoBtn" class="btn-sm btn-success" style="width: 100%; justify-content: center; padding: 0.6rem;">
+                Generate &amp; Register Unique Code
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- 6C. SALESPERSON MANAGEMENT -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Salesperson Registry</h2>
+              <p style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">Every promo code must belong to a tracked salesperson for attribution reporting.</p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn-sm btn-secondary" onclick="loadSalesTab()">&#8635; Refresh</button>
+              <button class="btn-sm btn-primary" onclick="openSalespersonModal()">+ Add Salesperson</button>
+            </div>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Reference Code</th>
+                  <th>Contact</th>
+                  <th>Assigned Codes</th>
+                  <th>Verified Sales</th>
+                  <th>Revenue</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="salespersonsTableBody">
+                <tr><td colspan="8" style="text-align: center; padding: 1.5rem;">Loading salespersons...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 6D. PROMO CODE MANAGEMENT -->
+        <div class="panel">
+          <div class="panel-header" style="flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h2 class="panel-title">Registered Promo Codes</h2>
+              <p style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">Only active codes registered here can ever apply discounts at checkout.</p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+              <input type="text" id="promoFilterSearch" class="input-sm" placeholder="Search code or agent..." oninput="debouncePromoSearch()">
+              <select id="promoFilterSalesperson" class="input-sm" onchange="loadPromoCodes()">
+                <option value="">All Salespersons</option>
+              </select>
+              <select id="promoFilterStatus" class="input-sm" onchange="loadPromoCodes()">
+                <option value="">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Promo Code</th>
+                  <th>Salesperson</th>
+                  <th>Discount</th>
+                  <th>Final Price</th>
+                  <th>Redemptions</th>
+                  <th>Validity</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="promoCodesTableBody">
+                <tr><td colspan="8" style="text-align: center; padding: 1.5rem;">Loading promo codes...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 6E. SALES & ATTRIBUTION REPORTS -->
+        <div class="panel">
+          <div class="panel-header" style="flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h2 class="panel-title">Salesperson &amp; Promo Attribution Reports</h2>
+              <p style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">Verified Razorpay captures and refunds with immutable order attribution snapshots.</p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+              <input type="date" id="reportStartDate" class="input-sm" title="Start Date">
+              <input type="date" id="reportEndDate" class="input-sm" title="End Date">
+              <select id="reportSalespersonFilter" class="input-sm">
+                <option value="">All Salespersons</option>
+              </select>
+              <select id="reportPromoFilter" class="input-sm">
+                <option value="">All Promo Codes</option>
+              </select>
+              <select id="reportStatusFilter" class="input-sm">
+                <option value="">Verified + Refunded</option>
+                <option value="captured">Verified Only</option>
+                <option value="refunded">Refunded Only</option>
+              </select>
+              <button class="btn-sm btn-primary" onclick="loadSalesReports()">Apply</button>
+              <button class="btn-sm btn-secondary" onclick="exportSalesCsv()">&#128229; Export CSV</button>
+            </div>
+          </div>
+
+          <div class="sales-grid-2" style="margin-bottom: 1.25rem;">
+            <div style="overflow-x: auto;">
+              <h3 style="font-size: 0.85rem; font-weight: 700; color: #334155; margin-bottom: 0.5rem;">Salesperson Performance</h3>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Salesperson</th>
+                    <th>Verified</th>
+                    <th>Refunded</th>
+                    <th>Revenue</th>
+                    <th>Discounts</th>
+                  </tr>
+                </thead>
+                <tbody id="reportSalespersonBody">
+                  <tr><td colspan="5" style="text-align: center;">No data</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="overflow-x: auto;">
+              <h3 style="font-size: 0.85rem; font-weight: 700; color: #334155; margin-bottom: 0.5rem;">Promo Code Breakdown</h3>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Salesperson</th>
+                    <th>Verified</th>
+                    <th>Revenue</th>
+                    <th>Discounts</th>
+                  </tr>
+                </thead>
+                <tbody id="reportPromoBody">
+                  <tr><td colspan="5" style="text-align: center;">No data</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h3 style="font-size: 0.85rem; font-weight: 700; color: #334155; margin-bottom: 0.5rem;">Verified &amp; Refunded Student Purchases</h3>
+          <div style="overflow-x: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Order / Payment</th>
+                  <th>Student</th>
+                  <th>Promo Code</th>
+                  <th>Salesperson</th>
+                  <th>Original</th>
+                  <th>Discount</th>
+                  <th>Final Paid</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="reportPurchasesBody">
+                <tr><td colspan="9" style="text-align: center; padding: 1.5rem;">Loading attribution ledger...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
     </div>
   </main>
 
@@ -500,6 +856,147 @@
   </div>
 
   <!-- ACTION MODAL: SUSPEND -->
+  <!-- Toast Notification -->
+  <div id="adminToast" class="admin-toast" role="status" aria-live="polite">
+    <span id="adminToastText"></span>
+    <button onclick="hideAdminToast()" style="background: none; border: none; color: inherit; font-weight: 700; cursor: pointer;">&times;</button>
+  </div>
+
+  <!-- Custom Confirmation Dialog -->
+  <div class="modal-overlay" id="adminConfirmModal">
+    <div class="modal-box" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle" style="font-family: 'Outfit', sans-serif; font-size: 1.05rem;">Confirm Action</h3>
+        <button class="btn-sm btn-secondary" onclick="closeConfirmModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" style="font-size: 0.88rem; color: #475569; line-height: 1.5;"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-sm btn-secondary" onclick="closeConfirmModal()">Cancel</button>
+        <button class="btn-sm btn-danger" id="confirmModalYesBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Salesperson Create / Edit Modal -->
+  <div class="modal-overlay" id="salespersonModal">
+    <div class="modal-box" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 id="spModalTitle" style="font-family: 'Outfit', sans-serif; font-size: 1.05rem;">Add Salesperson</h3>
+        <button class="btn-sm btn-secondary" onclick="closeSalespersonModal()">&times;</button>
+      </div>
+      <form id="salespersonForm" onsubmit="handleSaveSalesperson(event)">
+        <div class="modal-body">
+          <input type="hidden" id="spEditId">
+          <div class="form-field" style="margin-bottom: 0.75rem;">
+            <label for="spNameInput">Full Name *</label>
+            <input type="text" id="spNameInput" class="input-sm" style="width: 100%;" placeholder="e.g. Rahul Sharma" required>
+          </div>
+          <div class="form-field" style="margin-bottom: 0.75rem;">
+            <label for="spRefCodeInput">Reference Code *</label>
+            <input type="text" id="spRefCodeInput" class="input-sm" style="width: 100%; text-transform: uppercase;" placeholder="e.g. RAHUL" required>
+          </div>
+          <div class="form-grid-2" style="margin-bottom: 0.75rem;">
+            <div class="form-field">
+              <label for="spPhoneInput">Phone</label>
+              <input type="text" id="spPhoneInput" class="input-sm" style="width: 100%;" placeholder="+91 98XXXXXXXX">
+            </div>
+            <div class="form-field">
+              <label for="spEmailInput">Email</label>
+              <input type="email" id="spEmailInput" class="input-sm" style="width: 100%;" placeholder="agent@example.com">
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="spStatusSelect">Status</label>
+            <select id="spStatusSelect" class="input-sm" style="width: 100%;">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-sm btn-secondary" onclick="closeSalespersonModal()">Cancel</button>
+          <button type="submit" id="spSaveBtn" class="btn-sm btn-primary">Save Salesperson</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Promo Code Edit Modal -->
+  <div class="modal-overlay" id="promoEditModal">
+    <div class="modal-box" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 id="promoEditTitle" style="font-family: 'Outfit', sans-serif; font-size: 1.05rem;">Edit Promo Code</h3>
+        <button class="btn-sm btn-secondary" onclick="closePromoEditModal()">&times;</button>
+      </div>
+      <form id="promoEditForm" onsubmit="handleSavePromoEdit(event)">
+        <div class="modal-body">
+          <input type="hidden" id="promoEditId">
+          <div class="form-field" style="margin-bottom: 0.75rem;">
+            <label for="promoEditSalesperson">Assigned Salesperson *</label>
+            <select id="promoEditSalesperson" class="input-sm" style="width: 100%;" required></select>
+          </div>
+          <div class="form-grid-2" style="margin-bottom: 0.75rem;">
+            <div class="form-field">
+              <label for="promoEditMaxRedemptions">Max Redemptions</label>
+              <input type="number" id="promoEditMaxRedemptions" class="input-sm" style="width: 100%;" min="1" placeholder="Unlimited if blank">
+            </div>
+            <div class="form-field">
+              <label for="promoEditStatus">Status</label>
+              <select id="promoEditStatus" class="input-sm" style="width: 100%;">
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="promoEditValidFrom">Valid From</label>
+              <input type="datetime-local" id="promoEditValidFrom" class="input-sm" style="width: 100%;">
+            </div>
+            <div class="form-field">
+              <label for="promoEditExpiresAt">Expires At</label>
+              <input type="datetime-local" id="promoEditExpiresAt" class="input-sm" style="width: 100%;">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-sm btn-secondary" onclick="closePromoEditModal()">Cancel</button>
+          <button type="submit" id="promoEditSaveBtn" class="btn-sm btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Promo Redemptions Modal -->
+  <div class="modal-overlay" id="promoRedemptionsModal">
+    <div class="modal-box" style="max-width: 760px;">
+      <div class="modal-header">
+        <h3 id="redemptionsModalTitle" style="font-family: 'Outfit', sans-serif; font-size: 1.05rem;">Redemption History</h3>
+        <button class="btn-sm btn-secondary" onclick="closePromoRedemptionsModal()">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: 65vh; overflow-y: auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order / Payment</th>
+              <th>Student</th>
+              <th>Original</th>
+              <th>Discount</th>
+              <th>Final</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="promoRedemptionsBody">
+            <tr><td colspan="7" style="text-align: center;">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="suspendActionModal">
     <div class="modal-box" style="max-width: 440px;">
       <div class="modal-header">
@@ -754,7 +1251,7 @@
 
     // 2. Tab Navigation
     function switchTab(tabId) {
-      const tabs = ['overview', 'students', 'payments', 'sessions', 'audit'];
+      const tabs = ['overview', 'students', 'payments', 'sales', 'sessions', 'audit'];
       tabs.forEach(t => {
         const view = document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1));
         if (view) view.style.display = (t === tabId) ? 'block' : 'none';
@@ -764,11 +1261,20 @@
       const activeLink = Array.from(document.querySelectorAll('.sidebar-link')).find(l => l.innerText.toLowerCase().includes(tabId));
       if (activeLink) activeLink.classList.add('active');
 
-      document.getElementById('pageTitle').innerText = tabId.charAt(0).toUpperCase() + tabId.slice(1);
+      const titles = {
+        overview: 'Overview',
+        students: 'Students Directory',
+        payments: 'Payments & Revenue',
+        sales: 'Sales & Promo Codes',
+        sessions: 'Device Sessions',
+        audit: 'Audit Logs'
+      };
+      document.getElementById('pageTitle').innerText = titles[tabId] || (tabId.charAt(0).toUpperCase() + tabId.slice(1));
 
       if (tabId === 'overview') loadDashboardOverview();
       else if (tabId === 'students') loadStudents();
       else if (tabId === 'payments') loadPayments();
+      else if (tabId === 'sales') loadSalesTab();
       else if (tabId === 'sessions') loadSessions();
       else if (tabId === 'audit') loadAuditLogs();
     }
@@ -1096,7 +1602,10 @@
                 <td><code style="font-size: 0.75rem;">${escapeHtml(p.payment_id)}</code></td>
                 <td><code style="font-size: 0.75rem;">${escapeHtml(p.order_id)}</code></td>
                 <td><strong>${escapeHtml(p.student_phone || p.student_email || 'N/A')}</strong></td>
-                <td><strong>₹${p.amount_inr}</strong></td>
+                <td>
+                  <strong>₹${p.amount_inr}</strong>
+                  ${p.promo_code_snapshot ? `<div style="font-size: 0.7rem; color: #047857; margin-top: 2px;">${escapeHtml(p.promo_code_snapshot)} (-₹${p.discount_amount_inr || 0})${p.salesperson_name_snapshot ? ' &bull; ' + escapeHtml(p.salesperson_name_snapshot) : ''}</div>` : ''}
+                </td>
                 <td><span class="badge badge-info">${escapeHtml(p.method || 'UPI')}</span></td>
                 <td><span class="badge badge-success">${escapeHtml(p.status)}</span></td>
                 <td>${formatDate(p.created_at)}</td>
@@ -1148,11 +1657,20 @@
     }
 
     async function revokeSingleSession(id) {
-      if (!confirm('Force logout this device session?')) return;
-      try {
-        await adminFetch(`/sessions/${id}/revoke`, { method: 'POST' });
-        loadSessions();
-      } catch {}
+      openConfirmModal(
+        'Revoke Device Session',
+        'Force logout this student device session immediately?',
+        'Revoke Session',
+        async () => {
+          try {
+            await adminFetch(`/sessions/${id}/revoke`, { method: 'POST' });
+            showAdminToast('Device session revoked.', 'success');
+            loadSessions();
+          } catch (err) {
+            showAdminToast(err.message || 'Failed to revoke session.', 'error');
+          }
+        }
+      );
     }
 
     // 8. Audit Logs View
@@ -1192,6 +1710,612 @@
     function escapeHtml(str) {
       if (!str) return '';
       return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // ====================================================================
+    // 10. SALES & PROMO CODES MANAGEMENT
+    // ====================================================================
+    const MASTER_PASS_PRICE_INR = 1499;
+    let cachedSalespersons = [];
+    let cachedPromoCodes = [];
+    let promoSearchTimer = null;
+    let toastTimer = null;
+    let confirmCallback = null;
+
+    function showAdminToast(message, type = 'info') {
+      const box = document.getElementById('adminToast');
+      const text = document.getElementById('adminToastText');
+      if (!box || !text) return;
+      text.textContent = message;
+      box.className = `admin-toast show ${type}`;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideAdminToast, 4500);
+    }
+
+    function hideAdminToast() {
+      const box = document.getElementById('adminToast');
+      if (box) box.classList.remove('show');
+    }
+
+    function openConfirmModal(title, message, confirmLabel, onConfirm) {
+      document.getElementById('confirmModalTitle').innerText = title;
+      document.getElementById('confirmModalMessage').innerText = message;
+      const yesBtn = document.getElementById('confirmModalYesBtn');
+      yesBtn.innerText = confirmLabel || 'Confirm';
+      confirmCallback = onConfirm;
+      yesBtn.onclick = async () => {
+        const fn = confirmCallback;
+        closeConfirmModal();
+        if (typeof fn === 'function') await fn();
+      };
+      document.getElementById('adminConfirmModal').classList.add('active');
+    }
+
+    function closeConfirmModal() {
+      confirmCallback = null;
+      document.getElementById('adminConfirmModal').classList.remove('active');
+    }
+
+    function extractDiscountPreview(rawCode) {
+      const code = String(rawCode || '').trim().toUpperCase();
+      if (!code) return { state: 'empty' };
+      if (!/^[A-Z][A-Z0-9]*[0-9]+$/.test(code)) {
+        return {
+          state: 'invalid',
+          message: 'Must start with a letter, contain only A-Z / 0-9 (no spaces or symbols), and end with digits (e.g. RAHUL500).'
+        };
+      }
+      const m = code.match(/([0-9]+)$/);
+      const discountINR = m ? parseInt(m[1], 10) : 0;
+      if (!Number.isFinite(discountINR) || discountINR <= 0) {
+        return { state: 'invalid', message: 'Trailing numeric suffix must be greater than ₹0.' };
+      }
+      if (discountINR >= MASTER_PASS_PRICE_INR) {
+        return { state: 'invalid', message: `Trailing discount ₹${discountINR} must be strictly less than ₹${MASTER_PASS_PRICE_INR} (minimum payable ₹1).` };
+      }
+      return {
+        state: 'valid',
+        code,
+        discountINR,
+        finalINR: MASTER_PASS_PRICE_INR - discountINR
+      };
+    }
+
+    function updatePromoCreatePreview() {
+      const input = document.getElementById('promoCodeInput');
+      const box = document.getElementById('promoLivePreview');
+      if (!input || !box) return;
+      const preview = extractDiscountPreview(input.value);
+      if (preview.state === 'empty') {
+        box.className = 'promo-preview-box';
+        box.innerHTML = 'Enter an uppercase alphanumeric code ending in digits (e.g. <strong>RAHUL500</strong>) to preview extracted discount from ₹1,499.';
+      } else if (preview.state === 'invalid') {
+        box.className = 'promo-preview-box invalid';
+        box.innerHTML = `<strong>Invalid Format:</strong> ${escapeHtml(preview.message)}`;
+      } else {
+        box.className = 'promo-preview-box valid';
+        box.innerHTML = `Code <strong>${escapeHtml(preview.code)}</strong> &rarr; Standard ₹${MASTER_PASS_PRICE_INR.toLocaleString('en-IN')} - ₹${preview.discountINR.toLocaleString('en-IN')} Discount = <strong>₹${preview.finalINR.toLocaleString('en-IN')} Final Price</strong>`;
+      }
+    }
+
+    function updateGeneratePreview() {
+      const prefixRaw = (document.getElementById('genPromoPrefix')?.value || '').trim().toUpperCase().replace(/[^A-Z]/g, '');
+      const discount = parseInt(document.getElementById('genPromoDiscount')?.value || '0', 10);
+      const box = document.getElementById('genPromoLivePreview');
+      if (!box) return;
+      if (!Number.isFinite(discount) || discount <= 0 || discount >= MASTER_PASS_PRICE_INR) {
+        box.className = 'promo-preview-box invalid';
+        box.innerHTML = `Discount amount must be between ₹1 and ₹${MASTER_PASS_PRICE_INR - 1}.`;
+        return;
+      }
+      const sampleCode = `${prefixRaw || 'SCALE'}XXXX${discount}`;
+      box.className = 'promo-preview-box valid';
+      box.innerHTML = `Format: <strong>${escapeHtml(sampleCode)}</strong> &rarr; Standard ₹1,499 - ₹${discount.toLocaleString('en-IN')} Discount = <strong>₹${(MASTER_PASS_PRICE_INR - discount).toLocaleString('en-IN')} Final Price</strong>`;
+    }
+
+    async function loadSalesTab() {
+      await Promise.all([
+        loadSalesOverview(),
+        loadSalespersons()
+      ]);
+      await loadPromoCodes();
+      await loadSalesReports();
+    }
+
+    async function loadSalesOverview() {
+      try {
+        const res = await adminFetch('/sales/overview');
+        if (res.ok && res.data.overview) {
+          const ov = res.data.overview;
+          document.getElementById('salesKpiTotalPurchases').innerText = ov.totalVerifiedPurchases ?? 0;
+          document.getElementById('salesKpiPurchaseSplit').innerText = `Standard: ${ov.standardPricePurchases || 0} • Promo: ${ov.promoCodePurchases || 0}`;
+          document.getElementById('salesKpiCollectedRevenue').innerText = `₹${Number(ov.totalCollectedRevenueINR || 0).toLocaleString('en-IN')}`;
+          document.getElementById('salesKpiDiscounts').innerText = `₹${Number(ov.totalDiscountsGrantedINR || 0).toLocaleString('en-IN')}`;
+          document.getElementById('salesKpiRefunds').innerText = ov.refundedPurchases ?? 0;
+          document.getElementById('salesKpiRefundAmount').innerText = `Refunded Amount: ₹${Number(ov.refundedRevenueINR || 0).toLocaleString('en-IN')}`;
+          document.getElementById('salesKpiActiveCounts').innerText = `${ov.activeSalespersons || 0} / ${ov.activePromoCodes || 0}`;
+        }
+      } catch (err) {
+        console.error('[Sales Overview Error]:', err);
+      }
+    }
+
+    function populateSalespersonSelects() {
+      const activeOnly = cachedSalespersons.filter(s => s.status === 'active');
+      const assignTargets = ['promoSalespersonSelect', 'genPromoSalesperson', 'promoEditSalesperson'];
+      assignTargets.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = '<option value="">Select active salesperson...</option>' +
+          activeOnly.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.reference_code)})</option>`).join('');
+        if (prev && activeOnly.some(s => s.id === prev)) el.value = prev;
+      });
+
+      const filterTargets = ['promoFilterSalesperson', 'reportSalespersonFilter'];
+      filterTargets.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = '<option value="">All Salespersons</option>' +
+          cachedSalespersons.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.reference_code)})</option>`).join('');
+        if (prev) el.value = prev;
+      });
+    }
+
+    async function loadSalespersons() {
+      try {
+        const res = await adminFetch('/salespersons');
+        if (res.ok && res.data.salespersons) {
+          cachedSalespersons = res.data.salespersons;
+          populateSalespersonSelects();
+
+          const tbody = document.getElementById('salespersonsTableBody');
+          if (cachedSalespersons.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 1.5rem; color: #64748b;">No salespersons added yet. Click "+ Add Salesperson" to get started.</td></tr>';
+            return;
+          }
+          tbody.innerHTML = cachedSalespersons.map(sp => {
+            const isActive = sp.status === 'active';
+            return `
+              <tr>
+                <td><strong>${escapeHtml(sp.name)}</strong></td>
+                <td><code>${escapeHtml(sp.reference_code)}</code></td>
+                <td style="font-size: 0.78rem;">${escapeHtml(sp.phone || '-')}<br><span style="color:#64748b;">${escapeHtml(sp.email || '')}</span></td>
+                <td>${sp.assigned_codes_count || 0}</td>
+                <td><strong>${sp.verified_purchases || 0}</strong></td>
+                <td><strong>₹${Number(sp.revenue_inr || 0).toLocaleString('en-IN')}</strong><div style="font-size:0.72rem; color:#64748b;">Discounts: ₹${Number(sp.discounts_inr || 0).toLocaleString('en-IN')}</div></td>
+                <td><span class="badge ${isActive ? 'badge-success' : 'badge-danger'}">${escapeHtml(sp.status.toUpperCase())}</span></td>
+                <td>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn-sm btn-secondary" onclick="openSalespersonModal('${sp.id}')">Edit</button>
+                    <button class="btn-sm ${isActive ? 'btn-danger' : 'btn-success'}" onclick="toggleSalespersonStatus('${sp.id}', '${isActive ? 'deactivate' : 'activate'}')">${isActive ? 'Deactivate' : 'Activate'}</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        showAdminToast(err.message || 'Failed to load salespersons.', 'error');
+      }
+    }
+
+    function openSalespersonModal(id = null) {
+      const sp = id ? cachedSalespersons.find(x => x.id === id) : null;
+      document.getElementById('spEditId').value = sp ? sp.id : '';
+      document.getElementById('spModalTitle').innerText = sp ? `Edit Salesperson: ${sp.name}` : 'Add New Salesperson';
+      document.getElementById('spNameInput').value = sp ? sp.name : '';
+      document.getElementById('spRefCodeInput').value = sp ? sp.reference_code : '';
+      document.getElementById('spPhoneInput').value = sp ? (sp.phone || '') : '';
+      document.getElementById('spEmailInput').value = sp ? (sp.email || '') : '';
+      document.getElementById('spStatusSelect').value = sp ? sp.status : 'active';
+      document.getElementById('salespersonModal').classList.add('active');
+    }
+
+    function closeSalespersonModal() {
+      document.getElementById('salespersonModal').classList.remove('active');
+    }
+
+    async function handleSaveSalesperson(e) {
+      e.preventDefault();
+      const id = document.getElementById('spEditId').value;
+      const btn = document.getElementById('spSaveBtn');
+      const payload = {
+        name: document.getElementById('spNameInput').value.trim(),
+        referenceCode: document.getElementById('spRefCodeInput').value.trim().toUpperCase(),
+        phone: document.getElementById('spPhoneInput').value.trim() || null,
+        email: document.getElementById('spEmailInput').value.trim() || null,
+        status: document.getElementById('spStatusSelect').value
+      };
+
+      btn.disabled = true;
+      try {
+        const res = await adminFetch(id ? `/salespersons/${id}` : '/salespersons', {
+          method: id ? 'PUT' : 'POST',
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(res.data?.message || 'Failed to save salesperson.');
+        closeSalespersonModal();
+        showAdminToast(id ? 'Salesperson updated.' : 'Salesperson created successfully.', 'success');
+        await loadSalesTab();
+      } catch (err) {
+        showAdminToast(err.message || 'Error saving salesperson.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function toggleSalespersonStatus(id, action) {
+      const sp = cachedSalespersons.find(x => x.id === id);
+      const isDeactivate = action === 'deactivate';
+      openConfirmModal(
+        isDeactivate ? 'Deactivate Salesperson' : 'Activate Salesperson',
+        isDeactivate
+          ? `Deactivating "${sp?.name || 'this salesperson'}" will also block checkout redemption of promo codes assigned to them until reactivated.`
+          : `Activate "${sp?.name || 'this salesperson'}"?`,
+        isDeactivate ? 'Deactivate' : 'Activate',
+        async () => {
+          try {
+            const res = await adminFetch(`/salespersons/${id}/${action}`, { method: 'POST' });
+            if (!res.ok) throw new Error(res.data?.message || 'Operation failed.');
+            showAdminToast(`Salesperson ${isDeactivate ? 'deactivated' : 'activated'}.`, 'success');
+            await loadSalesTab();
+          } catch (err) {
+            showAdminToast(err.message || 'Status update failed.', 'error');
+          }
+        }
+      );
+    }
+
+    async function handleCreatePromo(e) {
+      e.preventDefault();
+      const btn = document.getElementById('createPromoBtn');
+      const payload = {
+        code: document.getElementById('promoCodeInput').value.trim().toUpperCase(),
+        salespersonId: document.getElementById('promoSalespersonSelect').value,
+        maxRedemptions: document.getElementById('promoMaxRedemptions').value || null,
+        validFrom: document.getElementById('promoValidFrom').value || null,
+        expiresAt: document.getElementById('promoExpiresAt').value || null,
+        status: document.getElementById('promoStatusSelect').value
+      };
+
+      btn.disabled = true;
+      try {
+        const res = await adminFetch('/promo-codes', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(res.data?.message || 'Failed to register promo code.');
+        document.getElementById('createPromoForm').reset();
+        updatePromoCreatePreview();
+        showAdminToast(`Promo code ${res.data.promoCode?.code} registered (₹${res.data.promoCode?.discount_inr} off)!`, 'success');
+        await loadSalesTab();
+      } catch (err) {
+        showAdminToast(err.message || 'Error registering promo code.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleGeneratePromo(e) {
+      e.preventDefault();
+      const btn = document.getElementById('genPromoBtn');
+      const payload = {
+        prefix: document.getElementById('genPromoPrefix').value.trim().toUpperCase(),
+        discountINR: parseInt(document.getElementById('genPromoDiscount').value, 10),
+        salespersonId: document.getElementById('genPromoSalesperson').value,
+        maxRedemptions: document.getElementById('genPromoMaxRedemptions').value || null,
+        validFrom: document.getElementById('genPromoValidFrom').value || null,
+        expiresAt: document.getElementById('genPromoExpiresAt').value || null,
+        status: 'active'
+      };
+
+      btn.disabled = true;
+      try {
+        const res = await adminFetch('/promo-codes/generate', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(res.data?.message || 'Failed to generate promo code.');
+        document.getElementById('genPromoPrefix').value = '';
+        document.getElementById('genPromoMaxRedemptions').value = '';
+        document.getElementById('genPromoValidFrom').value = '';
+        document.getElementById('genPromoExpiresAt').value = '';
+        updateGeneratePreview();
+        showAdminToast(`Generated & registered code: ${res.data.promoCode?.code} (Final ₹${res.data.promoCode?.final_price_inr})`, 'success');
+        await loadSalesTab();
+      } catch (err) {
+        showAdminToast(err.message || 'Error generating promo code.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function debouncePromoSearch() {
+      if (promoSearchTimer) clearTimeout(promoSearchTimer);
+      promoSearchTimer = setTimeout(loadPromoCodes, 250);
+    }
+
+    async function loadPromoCodes() {
+      try {
+        const search = encodeURIComponent(document.getElementById('promoFilterSearch')?.value.trim() || '');
+        const salespersonId = encodeURIComponent(document.getElementById('promoFilterSalesperson')?.value || '');
+        const status = encodeURIComponent(document.getElementById('promoFilterStatus')?.value || '');
+        const res = await adminFetch(`/promo-codes?search=${search}&salespersonId=${salespersonId}&status=${status}&limit=100`);
+        if (res.ok && res.data.promoCodes) {
+          cachedPromoCodes = res.data.promoCodes;
+
+          const reportSelect = document.getElementById('reportPromoFilter');
+          if (reportSelect) {
+            const prev = reportSelect.value;
+            reportSelect.innerHTML = '<option value="">All Promo Codes</option>' +
+              cachedPromoCodes.map(c => `<option value="${c.id}">${escapeHtml(c.code)} (₹${c.discount_inr} off)</option>`).join('');
+            if (prev) reportSelect.value = prev;
+          }
+
+          const tbody = document.getElementById('promoCodesTableBody');
+          if (cachedPromoCodes.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 1.5rem; color: #64748b;">No promo codes found for selected filters.</td></tr>';
+            return;
+          }
+
+          const now = Date.now();
+          tbody.innerHTML = cachedPromoCodes.map(p => {
+            const isExpired = p.expires_at && new Date(p.expires_at).getTime() < now;
+            const isExhausted = p.max_redemptions !== null && Number(p.successful_redemptions) >= Number(p.max_redemptions);
+            let statusBadge = `<span class="badge ${p.status === 'active' ? 'badge-success' : 'badge-danger'}">${escapeHtml(p.status.toUpperCase())}</span>`;
+            if (isExpired) statusBadge += ' <span class="badge badge-warning">EXPIRED</span>';
+            if (isExhausted) statusBadge += ' <span class="badge badge-warning">LIMIT HIT</span>';
+
+            const limitText = p.max_redemptions !== null ? `${p.successful_redemptions} / ${p.max_redemptions}` : `${p.successful_redemptions} / &infin;`;
+            const validStr = (p.valid_from || p.expires_at)
+              ? `${p.valid_from ? 'From: ' + formatDate(p.valid_from) : 'Immediate'}<br>${p.expires_at ? 'Until: ' + formatDate(p.expires_at) : 'No Expiry'}`
+              : 'Always Valid';
+
+            return `
+              <tr>
+                <td><code style="font-size:0.86rem; font-weight:800; color:#0f172a;">${escapeHtml(p.code)}</code></td>
+                <td>${escapeHtml(p.salesperson_name)} <span style="font-size:0.72rem; color:#64748b;">(${escapeHtml(p.salesperson_status || '')})</span></td>
+                <td><strong>₹${p.discount_inr}</strong></td>
+                <td><strong>₹${p.final_price_inr}</strong></td>
+                <td><strong>${limitText}</strong></td>
+                <td style="font-size: 0.75rem; color:#475569;">${validStr}</td>
+                <td>${statusBadge}</td>
+                <td>
+                  <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                    <button class="btn-sm btn-secondary" onclick="openPromoEditModal('${p.id}')">Edit</button>
+                    <button class="btn-sm btn-secondary" onclick="viewPromoRedemptions('${p.id}', '${escapeHtml(p.code)}')">Logs</button>
+                    <button class="btn-sm ${p.status === 'active' ? 'btn-danger' : 'btn-success'}" onclick="togglePromoStatus('${p.id}', '${escapeHtml(p.code)}', '${p.status === 'active' ? 'deactivate' : 'activate'}')">${p.status === 'active' ? 'Deactivate' : 'Activate'}</button>
+                    <button class="btn-sm btn-danger" onclick="confirmDeletePromo('${p.id}', '${escapeHtml(p.code)}')">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        showAdminToast(err.message || 'Failed to load promo codes.', 'error');
+      }
+    }
+
+    function toDatetimeLocalValue(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function openPromoEditModal(id) {
+      const p = cachedPromoCodes.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('promoEditId').value = p.id;
+      document.getElementById('promoEditTitle').innerText = `Edit Promo Code: ${p.code} (₹${p.discount_inr} off)`;
+      document.getElementById('promoEditSalesperson').value = p.salesperson_id;
+      document.getElementById('promoEditMaxRedemptions').value = p.max_redemptions ?? '';
+      document.getElementById('promoEditStatus').value = p.status === 'inactive' ? 'inactive' : 'active';
+      document.getElementById('promoEditValidFrom').value = toDatetimeLocalValue(p.valid_from);
+      document.getElementById('promoEditExpiresAt').value = toDatetimeLocalValue(p.expires_at);
+      document.getElementById('promoEditModal').classList.add('active');
+    }
+
+    function closePromoEditModal() {
+      document.getElementById('promoEditModal').classList.remove('active');
+    }
+
+    async function handleSavePromoEdit(e) {
+      e.preventDefault();
+      const id = document.getElementById('promoEditId').value;
+      const btn = document.getElementById('promoEditSaveBtn');
+      const payload = {
+        salespersonId: document.getElementById('promoEditSalesperson').value,
+        maxRedemptions: document.getElementById('promoEditMaxRedemptions').value || null,
+        validFrom: document.getElementById('promoEditValidFrom').value || null,
+        expiresAt: document.getElementById('promoEditExpiresAt').value || null,
+        status: document.getElementById('promoEditStatus').value
+      };
+
+      btn.disabled = true;
+      try {
+        const res = await adminFetch(`/promo-codes/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(res.data?.message || 'Failed to update promo code.');
+        closePromoEditModal();
+        showAdminToast('Promo code updated.', 'success');
+        await loadSalesTab();
+      } catch (err) {
+        showAdminToast(err.message || 'Error updating promo code.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function togglePromoStatus(id, code, action) {
+      const isDeactivate = action === 'deactivate';
+      openConfirmModal(
+        isDeactivate ? `Deactivate ${code}` : `Activate ${code}`,
+        isDeactivate
+          ? `Disable promo code "${code}" immediately? Students will no longer be able to apply it.`
+          : `Re-activate promo code "${code}"?`,
+        isDeactivate ? 'Deactivate' : 'Activate',
+        async () => {
+          try {
+            const res = await adminFetch(`/promo-codes/${id}/${action}`, { method: 'POST' });
+            if (!res.ok) throw new Error(res.data?.message || 'Status update failed.');
+            showAdminToast(`Promo code ${code} ${isDeactivate ? 'deactivated' : 'activated'}.`, 'success');
+            await loadSalesTab();
+          } catch (err) {
+            showAdminToast(err.message || 'Failed to update promo code status.', 'error');
+          }
+        }
+      );
+    }
+
+    function confirmDeletePromo(id, code) {
+      openConfirmModal(
+        `Delete Promo Code: ${code}`,
+        `Are you sure you want to delete "${code}"? It will be permanently disabled for future checkouts while preserving all historical payment and attribution records.`,
+        'Delete Promo Code',
+        async () => {
+          try {
+            const res = await adminFetch(`/promo-codes/${id}`, { method: 'DELETE' });
+            if (!res.ok) throw new Error(res.data?.message || 'Delete failed.');
+            showAdminToast(res.data?.message || `Deleted promo code ${code}.`, 'success');
+            await loadSalesTab();
+          } catch (err) {
+            showAdminToast(err.message || 'Failed to delete promo code.', 'error');
+          }
+        }
+      );
+    }
+
+    async function viewPromoRedemptions(id, code) {
+      document.getElementById('redemptionsModalTitle').innerText = `Redemptions for ${code}`;
+      const tbody = document.getElementById('promoRedemptionsBody');
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">Loading redemption logs...</td></tr>';
+      document.getElementById('promoRedemptionsModal').classList.add('active');
+      try {
+        const res = await adminFetch(`/promo-codes/${id}/redemptions?limit=100`);
+        const rows = res.data?.redemptions || [];
+        if (rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #64748b; padding: 1.5rem;">No redemptions recorded yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(r => `
+          <tr>
+            <td><code style="font-size:0.74rem;">${escapeHtml(r.order_id)}</code></td>
+            <td><strong>${escapeHtml(r.student_phone || r.student_email || 'N/A')}</strong><div style="font-size:0.72rem; color:#64748b;">${escapeHtml(r.student_name || '')}</div></td>
+            <td>₹${r.original_amount_inr}</td>
+            <td style="color:#059669;">-₹${r.discount_amount_inr}</td>
+            <td><strong>₹${r.final_amount_inr}</strong></td>
+            <td><span class="badge ${r.status === 'paid' ? 'badge-success' : (r.status === 'refunded' ? 'badge-danger' : 'badge-warning')}">${escapeHtml(String(r.status).toUpperCase())}</span></td>
+            <td>${formatDate(r.verified_at || r.created_at)}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #b91c1c;">${escapeHtml(err.message || 'Failed to load')}</td></tr>`;
+      }
+    }
+
+    function closePromoRedemptionsModal() {
+      document.getElementById('promoRedemptionsModal').classList.remove('active');
+    }
+
+    function buildReportQueryString() {
+      const start = document.getElementById('reportStartDate')?.value || '';
+      const end = document.getElementById('reportEndDate')?.value || '';
+      const spId = document.getElementById('reportSalespersonFilter')?.value || '';
+      const pcId = document.getElementById('reportPromoFilter')?.value || '';
+      const status = document.getElementById('reportStatusFilter')?.value || '';
+      const q = new URLSearchParams();
+      if (start) q.set('startDate', `${start}T00:00:00.000Z`);
+      if (end) q.set('endDate', `${end}T23:59:59.999Z`);
+      if (spId) q.set('salespersonId', spId);
+      if (pcId) q.set('promoCodeId', pcId);
+      if (status) q.set('status', status);
+      return q.toString();
+    }
+
+    async function loadSalesReports() {
+      try {
+        const qs = buildReportQueryString();
+        const res = await adminFetch(`/sales/reports?${qs}`);
+        if (!res.ok) return;
+        const { averageOrderValueINR, salespersonPerformance, promoPerformance, purchases } = res.data;
+
+        const avgEl = document.getElementById('salesKpiAvgOrder');
+        if (avgEl) avgEl.innerText = `Avg Order Value: ₹${Number(averageOrderValueINR || 0).toLocaleString('en-IN')}`;
+
+        const spBody = document.getElementById('reportSalespersonBody');
+        spBody.innerHTML = (!salespersonPerformance || salespersonPerformance.length === 0)
+          ? '<tr><td colspan="5" style="text-align: center; color:#64748b;">No verified or refunded orders match filter.</td></tr>'
+          : salespersonPerformance.map(r => `
+            <tr>
+              <td><strong>${escapeHtml(r.salesperson_name)}</strong></td>
+              <td>${r.verified_purchases}</td>
+              <td>${r.refunded_purchases}</td>
+              <td><strong>₹${Number(r.revenue_inr).toLocaleString('en-IN')}</strong></td>
+              <td>₹${Number(r.discount_inr).toLocaleString('en-IN')}</td>
+            </tr>
+          `).join('');
+
+        const pcBody = document.getElementById('reportPromoBody');
+        pcBody.innerHTML = (!promoPerformance || promoPerformance.length === 0)
+          ? '<tr><td colspan="5" style="text-align: center; color:#64748b;">No promo usage data matches filter.</td></tr>'
+          : promoPerformance.map(r => `
+            <tr>
+              <td><code>${escapeHtml(r.promo_code)}</code></td>
+              <td>${escapeHtml(r.salesperson_name)}</td>
+              <td>${r.verified_purchases}</td>
+              <td><strong>₹${Number(r.revenue_inr).toLocaleString('en-IN')}</strong></td>
+              <td>₹${Number(r.discount_inr).toLocaleString('en-IN')}</td>
+            </tr>
+          `).join('');
+
+        const pBody = document.getElementById('reportPurchasesBody');
+        pBody.innerHTML = (!purchases || purchases.length === 0)
+          ? '<tr><td colspan="9" style="text-align: center; padding:1.5rem; color:#64748b;">No matching transactions.</td></tr>'
+          : purchases.map(p => `
+            <tr>
+              <td><code style="font-size:0.74rem;">${escapeHtml(p.order_id)}</code><div style="font-size:0.7rem; color:#64748b;">${escapeHtml(p.payment_id)}</div></td>
+              <td><strong>${escapeHtml(p.student_phone || p.student_email || 'N/A')}</strong><div style="font-size:0.7rem; color:#64748b;">${escapeHtml(p.student_name || '')}</div></td>
+              <td><code>${escapeHtml(p.promo_code_snapshot || 'STANDARD')}</code></td>
+              <td>${escapeHtml(p.salesperson_name_snapshot || 'Direct')}</td>
+              <td>₹${p.original_amount_inr}</td>
+              <td style="color:#059669;">-₹${p.discount_amount_inr}</td>
+              <td><strong>₹${p.final_amount_inr}</strong></td>
+              <td><span class="badge ${p.payment_status === 'captured' ? 'badge-success' : 'badge-danger'}">${escapeHtml(String(p.payment_status).toUpperCase())}</span></td>
+              <td style="font-size:0.76rem;">${formatDate(p.verified_at || p.created_at)}</td>
+            </tr>
+          `).join('');
+      } catch (err) {
+        showAdminToast(err.message || 'Failed to load attribution reports.', 'error');
+      }
+    }
+
+    async function exportSalesCsv() {
+      try {
+        const qs = buildReportQueryString();
+        const res = await fetch(`${API_BASE}/sales/reports/export?${qs}`, { credentials: 'include' });
+        if (!res.ok) {
+          throw new Error('Failed to export CSV report.');
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'scale_sales_attribution_report.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showAdminToast('Sales & promo attribution CSV downloaded.', 'success');
+      } catch (err) {
+        showAdminToast(err.message || 'CSV export failed.', 'error');
+      }
     }
 
     // Bootstrap

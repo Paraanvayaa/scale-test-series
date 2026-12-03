@@ -4,6 +4,7 @@ const config = require('../config');
 const { db } = require('../db/supabase');
 const { requireAdmin, requireSuperAdmin } = require('../middleware/adminAuth');
 const { adminApiLimiter, adminLoginLimiter } = require('../middleware/rateLimit');
+const adminPromoRoutes = require('./adminPromo');
 const realtime = require('../realtime');
 
 const router = express.Router();
@@ -101,6 +102,9 @@ router.post('/auth/logout', async (req, res) => {
   res.clearCookie(config.session.cookieName, { path: '/' });
   return res.json({ success: true, message: 'Administrator logged out successfully.' });
 });
+
+// Protected Salesperson, Promo Codes & Attribution Routes
+router.use(adminPromoRoutes);
 
 // ====================================================================
 // DASHBOARD OVERVIEW & ANALYTICS

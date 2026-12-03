@@ -17,8 +17,9 @@ const config = {
   // Product & Pricing Configuration (Server-Side Source of Truth)
   product: {
     code: 'SCALE_NEET_60_MOCKS',
-    name: 'Scale Test Series 60 Full-Length Mocks',
-    pricePaise: 99900, // ₹999 INR
+    name: 'Scale Test Series All-Access Master Pass',
+    pricePaise: 149900, // ₹1,499 INR standard price
+    minPayablePaise: 100, // Minimum ₹1 INR payable after any promo discount
     currency: 'INR',
     freeDemoMocks: [1, 21, 41]
   },

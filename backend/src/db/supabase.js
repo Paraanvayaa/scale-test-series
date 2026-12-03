@@ -2,6 +2,7 @@ const { Pool } = require('pg');
 const crypto = require('crypto');
 const config = require('../config');
 const { normalizePhone } = require('../utils/phone');
+const { createPromoRepo } = require('./promoRepo');
 
 const supabaseUrl = config.supabase.url?.trim();
 const dbUrl = config.supabase.databaseUrl?.trim();
@@ -481,6 +482,10 @@ const db = {
         p.payment_id,
         p.order_id,
         p.amount_paise / 100 as amount_inr,
+        coalesce(o.original_amount_paise, o.amount_paise) / 100 as original_amount_inr,
+        coalesce(o.discount_amount_paise, 0) / 100 as discount_amount_inr,
+        o.promo_code_snapshot,
+        o.salesperson_name_snapshot,
         p.currency,
         p.status,
         p.method,
@@ -626,7 +631,9 @@ const db = {
   // Generic query pass-through for ad-hoc SQL (profile updates, etc.)
   async query(text, params) {
     return dbPool.query(text, params);
-  }
+  },
+
+  ...createPromoRepo(dbPool)
 };
 
 module.exports = { db };

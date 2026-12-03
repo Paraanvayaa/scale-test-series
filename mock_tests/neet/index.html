@@ -42,7 +42,7 @@
     },
     "offers": {
       "@type": "Offer",
-      "price": "999",
+      "price": "1499",
       "priceCurrency": "INR",
       "availability": "https://schema.org/InStock",
       "category": "Educational Test Series"
@@ -2832,7 +2832,7 @@
 
       <div class="nav-actions">
         <button class="btn-secondary nav-demo-btn" onclick="launchDemoTest(1)">Free Demo</button>
-        <button class="btn-primary" id="navUnlockBtn" onclick="handleUnlock()">Unlock 60 Mocks &bull; ₹999</button>
+        <button class="btn-primary" id="navUnlockBtn" onclick="handleUnlock()">Unlock 60 Mocks &bull; ₹1,499</button>
         <button class="btn-secondary" id="authBtn" onclick="openAuthModal()">Sign In</button>
       </div>
     </div>
@@ -2854,7 +2854,7 @@
       <div class="hero-ctas">
         <button class="btn-primary btn-cta-lg" id="heroUnlockBtn" onclick="handleUnlock()" style="display: inline-flex; align-items: center; gap: 6px;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-          Unlock All 60 Mocks @ &#8377;999
+          Unlock All 60 Mocks @ &#8377;1,499
         </button>
         <button class="btn-primary btn-cta-lg" id="heroAccessBtn" onclick="showExamWorkspace()" style="display: none; align-items: center; gap: 6px; background: #059669;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -2998,14 +2998,14 @@
               <li class="comp-item scale-item">
                 <div class="comp-icon scale-icon">&#10004;</div>
                 <div class="comp-content">
-                  <strong>All 60 Mocks for &#8377;999</strong>
-                  <p>12,000 questions across 60 mocks &bull; Less than &#8377;17 per full examination.</p>
+                  <strong>All 60 Mocks for &#8377;1,499</strong>
+                  <p>12,000 questions across 60 mocks &bull; Less than &#8377;25 per full examination.</p>
                 </div>
               </li>
             </ul>
             <div class="comp-cta-wrap">
               <button type="button" class="btn-primary comp-unlock-btn" onclick="openPaymentModal()">
-                Unlock All 60 Mocks &bull; &#8377;999 &rarr;
+                Unlock All 60 Mocks &bull; &#8377;1,499 &rarr;
               </button>
             </div>
           </div>
@@ -3135,12 +3135,12 @@
 
         <!-- Master All-Access Pass (Featured) -->
         <div class="pricing-card featured">
-          <div class="pricing-ribbon">Most Popular &bull; 65% OFF</div>
+          <div class="pricing-ribbon">Most Popular &bull; 40% OFF</div>
           <h3 class="pricing-title">All-Access Master Pass</h3>
           <p class="pricing-desc">Complete 60 Full-Length Mocks with step-by-step solutions and answer keys.</p>
           <div class="pricing-cost">
             <span class="price-currency">₹</span>
-            <span class="price-amount">999</span>
+            <span class="price-amount">1,499</span>
             <span class="price-original">₹2,499</span>
             <span class="price-period">/ One-Time</span>
           </div>
@@ -3151,7 +3151,7 @@
             <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Split-Screen Dual Workspace & KaTeX Math</li>
             <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Instant digital access & valid till NEET 2026/27</li>
           </ul>
-          <button class="btn-primary" id="pricingUnlockBtn" onclick="handleUnlock()" style="width: 100%; justify-content: center; padding: 0.75rem; display: inline-flex; align-items: center;">Unlock All 60 Mocks @ ₹999</button>
+          <button class="btn-primary" id="pricingUnlockBtn" onclick="handleUnlock()" style="width: 100%; justify-content: center; padding: 0.75rem; display: inline-flex; align-items: center;">Unlock All 60 Mocks @ ₹1,499</button>
           <button class="btn-primary" id="pricingPaidBtn" onclick="showExamWorkspace()" style="display: none; width: 100%; justify-content: center; padding: 0.75rem; background: #059669; font-weight: 700; align-items: center; gap: 6px;">✓ All 60 Mocks Unlocked &bull; Go to Workspace &rarr;</button>
         </div>
 
@@ -3326,7 +3326,7 @@
         <div>
           <h4 class="footer-col-title">Platform & Plans</h4>
           <ul class="footer-links">
-            <li><a onclick="scrollToSection('pricing')">All-Access Pass (₹999)</a></li>
+            <li><a onclick="scrollToSection('pricing')">All-Access Pass (₹1,499)</a></li>
             <li><a onclick="openPaymentModal()">Payment Gateway (INR)</a></li>
             <li><a onclick="openAuthModal()">Student Authentication</a></li>
             <li><a onclick="showExamWorkspace()">Launch Examination Engine</a></li>
@@ -3364,7 +3364,7 @@
         <div class="exam-header-row1-actions">
           <div id="userStatusTag" class="exam-user-status">Free Demo</div>
           <button class="btn-primary exam-header-unlock-btn" id="examUnlockBtn" onclick="openPaymentModal()">
-            Unlock 60 Mocks &bull; &#8377;999
+            Unlock 60 Mocks &bull; &#8377;1,499
           </button>
         </div>
       </div>
@@ -3606,65 +3606,80 @@
 
   <!-- ==================== PAYMENT / CHECKOUT MODAL ==================== -->
   <div class="modal-overlay" id="paymentModal">
-    <div class="modal-dialog">
+    <div class="modal-dialog" style="max-width: 470px;">
       <div class="modal-header">
         <h3 class="modal-title">Unlock Scale Test Series</h3>
         <button class="modal-close-btn" onclick="closePaymentModal()">&times;</button>
       </div>
       <div class="modal-body">
-        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.5rem;">
-          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem;">
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 1.15rem 1.25rem; margin-bottom: 1.15rem;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.4rem; gap: 8px; flex-wrap: wrap;">
             <strong style="font-size: 1.05rem; color: #0f172a;">All-Access Master Pass</strong>
-            <span style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 800; color: #059669;">₹999 INR</span>
+            <div style="display: flex; align-items: baseline; gap: 8px;">
+              <span id="checkoutOriginalStrike" style="display: none; font-size: 0.92rem; color: #94a3b8; text-decoration: line-through;">₹1,499</span>
+              <span id="checkoutFinalAmountDisplay" style="font-family: 'Outfit', sans-serif; font-size: 1.45rem; font-weight: 800; color: #059669;">₹1,499 INR</span>
+            </div>
           </div>
-          <p style="font-size: 0.82rem; color: #64748b; margin-bottom: 0.75rem;">
+          <p style="font-size: 0.81rem; color: #64748b; margin-bottom: 0.75rem; line-height: 1.45;">
             Instant unlock for all 60 Full-Length Mocks (12,000 Questions) across Ignite, Conquer, and Dominate tiers with step-by-step solutions.
           </p>
-          <div style="font-size: 0.75rem; color: #047857; font-weight: 700; display: flex; align-items: center; gap: 4px;">
+          <div id="checkoutPriceBreakdown" style="border-top: 1px dashed #cbd5e1; padding-top: 0.65rem; font-size: 0.82rem; display: flex; flex-direction: column; gap: 4px;">
+            <div style="display: flex; justify-content: space-between; color: #475569;">
+              <span>Standard Price</span>
+              <strong>₹1,499</strong>
+            </div>
+            <div id="checkoutDiscountRow" style="display: none; justify-content: space-between; color: #059669; font-weight: 700;">
+              <span>Promo Discount (<span id="checkoutAppliedCodeTag"></span>)</span>
+              <span id="checkoutDiscountAmt">-₹0</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; color: #0f172a; font-weight: 800; border-top: 1px solid #e2e8f0; padding-top: 5px; margin-top: 2px;">
+              <span>Total Payable</span>
+              <span id="checkoutTotalPayableText">₹1,499</span>
+            </div>
+          </div>
+          <div style="font-size: 0.74rem; color: #047857; font-weight: 700; display: flex; align-items: center; gap: 4px; margin-top: 0.65rem;">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
             Includes GST &bull; 100% Secure Checkout &bull; Full Access
           </div>
         </div>
 
-                <h4 style="font-size: 0.88rem; color: #334155; margin-bottom: 0.75rem; font-weight: 700;">Select Payment Method (INR):</h4>
-        
-        <div style="display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1.25rem;">
-          <label style="display: flex; align-items: center; gap: 10px; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; background: #ffffff;">
+        <!-- Promo Code Section -->
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.9rem 1rem; margin-bottom: 1.15rem; text-align: left;">
+          <label for="promoCodeInput" style="display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 0.45rem;">Have a promo code?</label>
+          <div id="promoInputRow" style="display: flex; gap: 8px;">
+            <input type="text" id="promoCodeInput" placeholder="Enter promo code" autocomplete="off" style="flex: 1; min-width: 0; padding: 0.58rem 0.75rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; outline: none;">
+            <button type="button" id="applyPromoBtn" onclick="applyCheckoutPromoCode()" class="btn-secondary" style="padding: 0.58rem 0.95rem; font-size: 0.84rem; font-weight: 700; border-radius: 8px; white-space: nowrap; flex-shrink: 0;">Apply Code</button>
+          </div>
+          <div id="appliedPromoPill" style="display: none; align-items: center; justify-content: space-between; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 0.5rem 0.75rem; margin-top: 0.5rem; font-size: 0.82rem;">
+            <span style="color: #047857; font-weight: 700;">Code <strong id="appliedPromoCodeLabel"></strong> applied</span>
+            <button type="button" onclick="removeAppliedPromoCode()" style="background: transparent; border: none; color: #dc2626; font-weight: 700; font-size: 0.78rem; cursor: pointer; text-decoration: underline;">Remove</button>
+          </div>
+          <div id="promoFeedbackMsg" style="display: none; margin-top: 0.55rem; padding: 0.5rem 0.7rem; border-radius: 6px; font-size: 0.80rem; line-height: 1.35;"></div>
+        </div>
+
+        <h4 style="font-size: 0.86rem; color: #334155; margin-bottom: 0.65rem; font-weight: 700;">Select Payment Method (INR):</h4>
+        <div style="display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 1.15rem;">
+          <label style="display: flex; align-items: center; gap: 10px; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; background: #ffffff;">
             <input type="radio" name="payMethod" value="upi" checked>
             <div>
-              <strong style="font-size: 0.90rem;">UPI (GPay / PhonePe / Paytm / BHIM)</strong>
-              <div style="font-size: 0.75rem; color: #64748b;">Instant activation via UPI QR or VPA</div>
+              <strong style="font-size: 0.88rem;">UPI (GPay / PhonePe / Paytm / BHIM)</strong>
+              <div style="font-size: 0.74rem; color: #64748b;">Instant activation via UPI QR or VPA</div>
             </div>
           </label>
-          <label style="display: flex; align-items: center; gap: 10px; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; background: #ffffff;">
+          <label style="display: flex; align-items: center; gap: 10px; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; background: #ffffff;">
             <input type="radio" name="payMethod" value="card">
             <div>
-              <strong style="font-size: 0.90rem;">Credit / Debit Card / Net Banking</strong>
-              <div style="font-size: 0.75rem; color: #64748b;">All Indian banks supported (Visa, Mastercard, RuPay)</div>
+              <strong style="font-size: 0.88rem;">Credit / Debit Card / Net Banking</strong>
+              <div style="font-size: 0.74rem; color: #64748b;">All Indian banks supported (Visa, Mastercard, RuPay)</div>
             </div>
           </label>
         </div>
 
-        <button class="btn-primary" onclick="handleUnlock()" style="width: 100%; justify-content: center; padding: 0.85rem; font-size: 1rem; display: inline-flex; align-items: center;">Pay ₹999 &amp; Unlock All 60 Mocks &rarr;</button>
+        <button type="button" id="proceedRazorpayBtn" class="btn-primary" onclick="proceedToRazorpayCheckout()" style="width: 100%; justify-content: center; padding: 0.85rem; font-size: 0.98rem; display: inline-flex; align-items: center;">Pay ₹1,499 &amp; Unlock All 60 Mocks &rarr;</button>
 
         <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 0.85rem; padding: 0.45rem 0.75rem; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; font-size: 0.73rem; color: #475569;">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
           <span>Secured by <strong>Razorpay</strong> &bull; UPI (GPay/PhonePe), Cards &amp; NetBanking &bull; 256-Bit SSL</span>
-        </div>
-
-        <!-- Quick Gateway Link Setup for Admin/Developer -->
-        <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #e2e8f0; font-size: 0.78rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-            <span style="font-weight: 700; color: #475569;">⚙️ Razorpay Link / Key Configuration:</span>
-            <!-- Dev bypass removed for security -->
-          </div>
-          <div style="display: flex; gap: 6px;">
-            <input type="text" id="rzpConfigInput" placeholder="Paste Razorpay Payment Link (https://rzp.io/l/...) or Key" style="flex: 1; padding: 0.4rem 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.75rem;" />
-            <button onclick="saveCustomRazorpay()" style="background: #0f172a; color: #ffffff; border: none; border-radius: 6px; padding: 0.4rem 0.75rem; font-size: 0.75rem; font-weight: 600; cursor: pointer;">Save</button>
-          </div>
-          <p style="font-size: 0.70rem; color: #94a3b8; margin-top: 0.35rem; line-height: 1.3;">
-            Create a ₹999 Payment Link in your Razorpay dashboard (<a href="https://dashboard.razorpay.com/app/payment-links" target="_blank" style="color: #059669; text-decoration: underline;">dashboard.razorpay.com</a>) and paste it here, or send it in chat to make it permanent!
-          </p>
         </div>
 
         <p style="font-size: 0.75rem; color: #94a3b8; text-align: center; margin-top: 1rem;">
@@ -4412,21 +4427,133 @@
         if (btn) { btn.disabled = false; btn.innerText = 'Create Profile & Sign In →'; }
       }
     }
-        let pendingCheckoutAfterAuth = false;
+    let pendingCheckoutAfterAuth = false;
+    let appliedPromoState = null;
+    const STANDARD_PASS_PRICE_INR = 1499;
 
-    // Auth-Gated Unlock Flow: Check auth → Create order → Open Razorpay Checkout.js → Verify → Unlock
+    function formatINR(num) {
+      return Number(num || 0).toLocaleString('en-IN');
+    }
+
+    function updateCheckoutModalPricingUI() {
+      const strikeEl = document.getElementById('checkoutOriginalStrike');
+      const finalDisplayEl = document.getElementById('checkoutFinalAmountDisplay');
+      const discountRow = document.getElementById('checkoutDiscountRow');
+      const codeTag = document.getElementById('checkoutAppliedCodeTag');
+      const discountAmtEl = document.getElementById('checkoutDiscountAmt');
+      const totalPayableEl = document.getElementById('checkoutTotalPayableText');
+      const payBtn = document.getElementById('proceedRazorpayBtn');
+      const pill = document.getElementById('appliedPromoPill');
+      const pillLabel = document.getElementById('appliedPromoCodeLabel');
+
+      if (appliedPromoState) {
+        const finalFormatted = formatINR(appliedPromoState.finalPriceINR);
+        if (strikeEl) strikeEl.style.display = 'inline';
+        if (finalDisplayEl) finalDisplayEl.innerText = `₹${finalFormatted} INR`;
+        if (discountRow) discountRow.style.display = 'flex';
+        if (codeTag) codeTag.innerText = appliedPromoState.code;
+        if (discountAmtEl) discountAmtEl.innerText = `-₹${formatINR(appliedPromoState.discountINR)}`;
+        if (totalPayableEl) totalPayableEl.innerText = `₹${finalFormatted}`;
+        if (payBtn) payBtn.innerHTML = `Pay ₹${finalFormatted} &amp; Unlock All 60 Mocks &rarr;`;
+        if (pill) pill.style.display = 'flex';
+        if (pillLabel) pillLabel.innerText = appliedPromoState.code;
+      } else {
+        const stdFormatted = formatINR(STANDARD_PASS_PRICE_INR);
+        if (strikeEl) strikeEl.style.display = 'none';
+        if (finalDisplayEl) finalDisplayEl.innerText = `₹${stdFormatted} INR`;
+        if (discountRow) discountRow.style.display = 'none';
+        if (totalPayableEl) totalPayableEl.innerText = `₹${stdFormatted}`;
+        if (payBtn) payBtn.innerHTML = `Pay ₹${stdFormatted} &amp; Unlock All 60 Mocks &rarr;`;
+        if (pill) pill.style.display = 'none';
+      }
+    }
+
+    function setPromoFeedback(msg, isError) {
+      const box = document.getElementById('promoFeedbackMsg');
+      if (!box) return;
+      if (!msg) {
+        box.style.display = 'none';
+        box.innerText = '';
+        return;
+      }
+      box.innerText = msg;
+      box.style.display = 'block';
+      if (isError) {
+        box.style.background = '#fef2f2';
+        box.style.border = '1px solid #fecaca';
+        box.style.color = '#dc2626';
+      } else {
+        box.style.background = '#ecfdf5';
+        box.style.border = '1px solid #a7f3d0';
+        box.style.color = '#047857';
+        box.style.fontWeight = '600';
+      }
+    }
+
+    function resetCheckoutModalState() {
+      appliedPromoState = null;
+      const inp = document.getElementById('promoCodeInput');
+      if (inp) inp.value = '';
+      setPromoFeedback('', false);
+      updateCheckoutModalPricingUI();
+    }
+
+    async function applyCheckoutPromoCode() {
+      const inp = document.getElementById('promoCodeInput');
+      const btn = document.getElementById('applyPromoBtn');
+      const rawCode = inp ? inp.value.trim().toUpperCase() : '';
+
+      if (!rawCode) {
+        setPromoFeedback('Please enter a promo code.', true);
+        return;
+      }
+
+      if (btn) { btn.disabled = true; btn.innerText = 'Checking...'; }
+      setPromoFeedback('', false);
+
+      try {
+        const res = await apiRequest('/api/payments/validate-promo', {
+          method: 'POST',
+          body: JSON.stringify({ promoCode: rawCode })
+        });
+
+        if (res.ok && res.data?.valid) {
+          appliedPromoState = {
+            code: res.data.promoCode,
+            discountINR: res.data.discountINR,
+            finalPriceINR: res.data.finalPriceINR
+          };
+          if (inp) inp.value = res.data.promoCode;
+          updateCheckoutModalPricingUI();
+          setPromoFeedback(res.data.message || `₹${res.data.discountINR} discount applied successfully.`, false);
+        } else {
+          appliedPromoState = null;
+          updateCheckoutModalPricingUI();
+          setPromoFeedback(res.data?.message || 'This promo code is invalid or unavailable. Please check the code and try again.', true);
+        }
+      } catch (err) {
+        appliedPromoState = null;
+        updateCheckoutModalPricingUI();
+        setPromoFeedback('Could not validate promo code. Please try again.', true);
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = 'Apply Code'; }
+      }
+    }
+
+    function removeAppliedPromoCode() {
+      resetCheckoutModalState();
+    }
+
+    // Auth-Gated Checkout Opener: Check auth → Check entitlement → Show checkout modal with ₹1,499 & promo box
     async function handleUnlock() {
-      // Step 1: Check authentication via backend
       const authRes = await apiRequest('/api/auth/me');
       if (!authRes.ok || !authRes.data?.authenticated) {
-        // Not authenticated → show auth modal, preserve unlock intent
         pendingCheckoutAfterAuth = true;
         openAuthModal();
         showToast('Please sign in first to unlock all mock tests.', 'info');
         return;
       }
 
-      // Step 2: Check if already purchased
       if (authRes.data.entitlement?.hasAccess) {
         isUserPaid = true;
         localStorage.setItem('scale_test_series_paid', 'true');
@@ -4434,14 +4561,41 @@
         return;
       }
 
-      // Step 3: Create Razorpay order via backend
-      const orderBtn = document.querySelector('#examUnlockBtn') || document.querySelector('#navUnlockBtn');
-      if (orderBtn) { orderBtn.disabled = true; orderBtn.innerText = 'Creating order...'; }
+      resetCheckoutModalState();
+      const modal = document.getElementById('paymentModal');
+      if (modal) modal.classList.add('active');
+    }
 
-      const orderRes = await apiRequest('/api/payments/create-order', { method: 'POST' });
+    // Create backend order with validated promo code & launch Razorpay Checkout.js
+    async function proceedToRazorpayCheckout() {
+      const payBtn = document.getElementById('proceedRazorpayBtn');
+      const originalBtnHtml = payBtn ? payBtn.innerHTML : '';
+      if (payBtn) { payBtn.disabled = true; payBtn.innerText = 'Creating secure order...'; }
+
+      const authRes = await apiRequest('/api/auth/me');
+      if (!authRes.ok || !authRes.data?.authenticated) {
+        if (payBtn) { payBtn.disabled = false; payBtn.innerHTML = originalBtnHtml; }
+        closePaymentModal();
+        pendingCheckoutAfterAuth = true;
+        openAuthModal();
+        return;
+      }
+
+      const orderRes = await apiRequest('/api/payments/create-order', {
+        method: 'POST',
+        body: JSON.stringify({ promoCode: appliedPromoState ? appliedPromoState.code : null })
+      });
+
       if (!orderRes.ok) {
-        showToast(orderRes.data?.message || 'Failed to create payment order. Please try again.', 'error');
-        if (orderBtn) { orderBtn.disabled = false; orderBtn.innerText = 'Unlock All 60 Mocks • ₹999'; }
+        const errMsg = orderRes.data?.message || 'Failed to create payment order. Please try again.';
+        if (orderRes.data?.error === 'PROMO_INVALID') {
+          appliedPromoState = null;
+          updateCheckoutModalPricingUI();
+          setPromoFeedback(errMsg, true);
+        } else {
+          showToast(errMsg, 'error');
+        }
+        if (payBtn) { payBtn.disabled = false; updateCheckoutModalPricingUI(); }
         return;
       }
 
@@ -4452,7 +4606,6 @@
         return;
       }
 
-      // Step 4: Open Razorpay Checkout.js
       const { orderId, amount, currency, keyId, product } = orderRes.data;
       const user = authRes.data.user;
 
@@ -4469,50 +4622,62 @@
         },
         theme: { color: '#059669' },
         modal: {
-          ondismiss: function() {
+          ondismiss: async function() {
+            try {
+              await apiRequest('/api/payments/cancel-order', {
+                method: 'POST',
+                body: JSON.stringify({ orderId, status: 'failed' })
+              });
+            } catch {}
             showToast('Payment cancelled. You can try again anytime.', 'info');
-            if (orderBtn) { orderBtn.disabled = false; orderBtn.innerText = 'Unlock All 60 Mocks • ₹999'; }
+            if (payBtn) { payBtn.disabled = false; updateCheckoutModalPricingUI(); }
           }
         },
         handler: async function(response) {
-          // Step 5: Verify payment on backend
-          if (orderBtn) { orderBtn.innerText = 'Verifying payment...'; }
+          if (payBtn) { payBtn.innerText = 'Verifying payment...'; }
           const verifyRes = await apiRequest('/api/payments/verify', {
             method: 'POST',
             body: JSON.stringify({
               orderId: response.razorpay_order_id,
               paymentId: response.razorpay_payment_id,
-              signature: response.razorpay_signature
+              signature: response.razorpay_signature,
+              amount: amount,
+              currency: currency
             })
           });
 
           if (verifyRes.ok && verifyRes.data?.success) {
-            // Step 6: Backend verified! Activate entitlement
             handlePaymentSuccess(response.razorpay_payment_id);
           } else {
             showToast('Payment verification failed. If money was deducted, it will be refunded within 5-7 days. Please contact support.', 'error');
-            if (orderBtn) { orderBtn.disabled = false; orderBtn.innerText = 'Unlock All 60 Mocks • ₹999'; }
+            if (payBtn) { payBtn.disabled = false; updateCheckoutModalPricingUI(); }
           }
         }
       };
 
       try {
         const rzp = new Razorpay(rzpOptions);
-        rzp.on('payment.failed', function(response) {
+        rzp.on('payment.failed', async function(response) {
+          try {
+            await apiRequest('/api/payments/cancel-order', {
+              method: 'POST',
+              body: JSON.stringify({ orderId, status: 'failed' })
+            });
+          } catch {}
           showToast('Payment failed: ' + (response.error?.description || 'Unknown error') + '. Please try again.', 'error');
-          if (orderBtn) { orderBtn.disabled = false; orderBtn.innerText = 'Unlock All 60 Mocks • ₹999'; }
+          if (payBtn) { payBtn.disabled = false; updateCheckoutModalPricingUI(); }
         });
         rzp.open();
       } catch (err) {
         console.error('Razorpay Checkout error:', err);
         showToast('Payment gateway error. Please try again.', 'error');
-        if (orderBtn) { orderBtn.disabled = false; orderBtn.innerText = 'Unlock All 60 Mocks • ₹999'; }
+        if (payBtn) { payBtn.disabled = false; updateCheckoutModalPricingUI(); }
       }
     }
 
     // Legacy function aliases for backward compatibility
     function openPaymentModal() { handleUnlock(); }
-    function processPayment() { handleUnlock(); }
+    function processPayment() { proceedToRazorpayCheckout(); }
 
     function handlePaymentSuccess(txId) {
       isUserPaid = true;
@@ -5056,7 +5221,7 @@
           <p style="font-size: 0.85rem; color: #374151; line-height: 1.5; margin-bottom: 1.25rem;">
             This authentic 2026-calibrated full-length mock paper is reserved for enrolled candidates.
           </p>
-          <button class="btn-primary" onclick="handleUnlock()" style="padding: 0.55rem 1.25rem; font-size: 0.88rem; border-radius: 8px;">Unlock All 60 Mocks @ ₹999 &rarr;</button>
+          <button class="btn-primary" onclick="handleUnlock()" style="padding: 0.55rem 1.25rem; font-size: 0.88rem; border-radius: 8px;">Unlock All 60 Mocks @ ₹1,499 &rarr;</button>
           <div style="font-size: 0.75rem; color: #059669; margin-top: 0.75rem; font-weight: 600;">✓ Includes Instant NCERT Detailed Solutions & Step-by-Step Analysis</div>
         </div>
       `;

@@ -175,12 +175,12 @@ describe('Phase 18 & Phase 21: Live Supabase PostgreSQL & Razorpay Production Ac
     });
     assert.strictEqual(lockedUnpaid.status, 403);
     assert.strictEqual(lockedUnpaid.data.error, 'ENTITLEMENT_REQUIRED');
-    assert.strictEqual(lockedUnpaid.data.priceINR, 999);
+    assert.strictEqual(lockedUnpaid.data.priceINR, 1499);
   });
 
   let createdOrderId = null;
 
-  test('Decision 3: Create Razorpay order with server-controlled ₹999 price', async () => {
+  test('Decision 3: Create Razorpay order with server-controlled ₹1,499 price', async () => {
     const res = await request('/api/payments/create-order', {
       method: 'POST',
       headers: { Cookie: `app_session=${deviceBSessionToken}` },
@@ -189,7 +189,7 @@ describe('Phase 18 & Phase 21: Live Supabase PostgreSQL & Razorpay Production Ac
 
     assert.strictEqual(res.status, 201);
     assert.ok(res.data.orderId);
-    assert.strictEqual(res.data.amount, 99900, 'Amount must strictly be 99900 paise (₹999)');
+    assert.strictEqual(res.data.amount, 149900, 'Amount must strictly be 149900 paise (₹1,499)');
     assert.strictEqual(res.data.currency, 'INR');
     createdOrderId = res.data.orderId;
   });
@@ -272,7 +272,7 @@ describe('Phase 18 & Phase 21: Live Supabase PostgreSQL & Razorpay Production Ac
           entity: {
             id: `pay_webhook_live_${Date.now()}`,
             order_id: orderId2,
-            amount: 99900,
+            amount: 149900,
             currency: 'INR',
             method: 'upi'
           }

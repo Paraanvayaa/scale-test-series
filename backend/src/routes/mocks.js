@@ -104,7 +104,7 @@ router.get('/:mockId', optionalAuth, async (req, res) => {
       locked: true,
       mockId,
       priceINR: config.product.pricePaise / 100,
-      message: 'This mock test is locked. Unlock all 60 mocks for ₹999.'
+      message: 'This mock test is locked. Unlock all 60 mocks for ₹1,499.'
     });
   }
 
@@ -185,7 +185,7 @@ router.get('/:mockId/content', optionalAuth, async (req, res) => {
       });
       return res.status(403).json({
         error: 'ENTITLEMENT_REQUIRED',
-        message: 'Active entitlement required. Unlock all 60 mocks for ₹999.'
+        message: 'Active entitlement required. Unlock all 60 mocks for ₹1,499.'
       });
     }
   }

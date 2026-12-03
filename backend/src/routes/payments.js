@@ -36,7 +36,75 @@ function timingSafeHexEqual(expectedHex, providedHex) {
   return crypto.timingSafeEqual(expectedBuf, providedBuf);
 }
 
-// 1. Create Razorpay Order (Mandatory Authentication + Server-Side Price)
+// 0. Server-Controlled Product Pricing Configuration
+router.get('/product-config', (req, res) => {
+  return res.json({
+    success: true,
+    productCode: config.product.code,
+    name: config.product.name,
+    standardPriceINR: config.product.pricePaise / 100,
+    standardPricePaise: config.product.pricePaise,
+    minPayablePaise: config.product.minPayablePaise,
+    currency: config.product.currency
+  });
+});
+
+// 1. Validate Promo Code for Checkout Preview (Never exposes salesperson or creates codes)
+router.post('/validate-promo', paymentApiLimiter, requireAuth, async (req, res) => {
+  const rawCode = req.body?.promoCode ?? req.body?.code;
+
+  if (Array.isArray(req.body?.promoCodes) && req.body.promoCodes.length > 1) {
+    return res.status(400).json({
+      valid: false,
+      error: 'STACKING_PROHIBITED',
+      message: 'Only one promo code can be applied per order.'
+    });
+  }
+
+  if (!rawCode || typeof rawCode !== 'string' || !rawCode.trim()) {
+    return res.status(400).json({
+      valid: false,
+      error: 'PROMO_REQUIRED',
+      message: 'Please enter a promo code.'
+    });
+  }
+
+  try {
+    const result = await db.validatePromoForCheckout({
+      code: rawCode,
+      productCode: config.product.code
+    });
+
+    if (!result.valid) {
+      return res.status(400).json({
+        valid: false,
+        error: 'PROMO_INVALID',
+        message: 'This promo code is invalid or unavailable. Please check the code and try again.'
+      });
+    }
+
+    return res.json({
+      valid: true,
+      promoCode: result.pricing.code,
+      discountINR: result.pricing.discountINR,
+      discountPaise: result.pricing.discountPaise,
+      originalPriceINR: result.pricing.originalINR,
+      originalPricePaise: result.pricing.originalPaise,
+      finalPriceINR: result.pricing.finalINR,
+      finalPricePaise: result.pricing.finalPaise,
+      message: `₹${result.pricing.discountINR} discount applied successfully.`
+    });
+  } catch (error) {
+    console.error('[Validate Promo Error]:', error);
+    return res.status(500).json({
+      valid: false,
+      error: 'SERVER_ERROR',
+      message: 'Could not validate promo code.'
+    });
+  }
+});
+
+// 2. Create Razorpay Order (Mandatory Authentication + Backend-Calculated Price + Optional Promo)
 router.post('/create-order', paymentApiLimiter, requireAuth, async (req, res) => {
   try {
     const userId = req.user.id;
@@ -51,6 +119,13 @@ router.post('/create-order', paymentApiLimiter, requireAuth, async (req, res) =>
       });
     }
 
+    if (Array.isArray(req.body?.promoCodes) && req.body.promoCodes.length > 1) {
+      return res.status(400).json({
+        error: 'STACKING_PROHIBITED',
+        message: 'Only one promo code can be applied per order.'
+      });
+    }
+
     if (config.nodeEnv === 'production' && !rzpInstance) {
       return res.status(503).json({
         error: 'PAYMENT_GATEWAY_NOT_CONFIGURED',
@@ -58,57 +133,83 @@ router.post('/create-order', paymentApiLimiter, requireAuth, async (req, res) =>
       });
     }
 
-    // Amount strictly from backend trusted configuration
-    const amountPaise = config.product.pricePaise; // 99900 paise = ₹999
+    const rawPromoCode = req.body?.promoCode || req.body?.code || null;
     const currency = config.product.currency;
 
-    let orderId;
-    if (rzpInstance) {
-      const order = await rzpInstance.orders.create({
-        amount: amountPaise,
-        currency,
-        receipt: `rcpt_${userId.slice(0, 8)}_${Date.now()}`,
-        notes: {
-          userId,
-          productCode: config.product.code
-        }
-      });
-      orderId = order.id;
-    } else {
-      // Deterministic order ID generation for local development / non-production tests
-      orderId = `order_test_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
-    }
-
-    // Persist order in DB tied to authenticated user
-    await db.createOrder({
+    const txResult = await db.reservePromoOrderTransaction({
       userId,
-      orderId,
-      amountPaise,
+      rawPromoCode,
+      productCode: config.product.code,
       currency,
-      productCode: config.product.code
+      createExternalOrderFn: async ({ amountPaise, promoCodeSnapshot }) => {
+        if (rzpInstance) {
+          const order = await rzpInstance.orders.create({
+            amount: amountPaise,
+            currency,
+            receipt: `rcpt_${userId.slice(0, 8)}_${Date.now()}`,
+            notes: {
+              userId,
+              productCode: config.product.code,
+              promoCode: promoCodeSnapshot || 'NONE'
+            }
+          });
+          return order.id;
+        }
+        return `order_test_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+      }
     });
 
     return res.status(201).json({
       success: true,
-      orderId,
-      amount: amountPaise,
+      orderId: txResult.order.order_id,
+      amount: txResult.finalAmountPaise,
+      originalAmount: txResult.originalAmountPaise,
+      discountAmount: txResult.discountAmountPaise,
+      promoApplied: txResult.promoCode,
       currency,
       keyId: config.razorpay.keyId,
       product: {
         code: config.product.code,
         name: config.product.name,
-        priceINR: amountPaise / 100
+        priceINR: txResult.finalAmountPaise / 100,
+        standardPriceINR: txResult.originalAmountPaise / 100,
+        discountINR: txResult.discountAmountPaise / 100
       }
     });
   } catch (error) {
+    if (error.code === 'PROMO_INVALID') {
+      return res.status(400).json({
+        error: 'PROMO_INVALID',
+        message: error.message
+      });
+    }
     console.error('[Create Order Error]:', error);
     return res.status(500).json({ error: 'ORDER_CREATION_FAILED', message: error.message || 'Could not create payment order.' });
   }
 });
 
-// 2. Server-Side Payment Verification (Mandatory HMAC SHA-256 Signature)
+// 2b. Mark Abandoned / Failed Unpaid Order (Releases Pending Promo Reservation)
+router.post('/cancel-order', paymentApiLimiter, requireAuth, async (req, res) => {
+  const { orderId, status } = req.body || {};
+  if (!orderId || typeof orderId !== 'string') {
+    return res.status(400).json({ error: 'INVALID_INPUT', message: 'orderId is required.' });
+  }
+  try {
+    await db.markOrderFailedOrExpired({
+      orderId,
+      userId: req.user.id,
+      reasonStatus: status === 'expired' ? 'expired' : 'failed'
+    });
+    return res.json({ success: true });
+  } catch (error) {
+    console.error('[Cancel Order Error]:', error);
+    return res.status(500).json({ error: 'SERVER_ERROR', message: 'Could not update order status.' });
+  }
+});
+
+// 3. Server-Side Payment Verification (Mandatory HMAC SHA-256 Signature & Amount Check)
 router.post('/verify', paymentApiLimiter, requireAuth, async (req, res) => {
-  const { orderId, paymentId, signature } = req.body;
+  const { orderId, paymentId, signature, amount, currency } = req.body;
 
   if (!orderId || !paymentId || !signature || typeof signature !== 'string') {
     return res.status(400).json({
@@ -145,7 +246,15 @@ router.post('/verify', paymentApiLimiter, requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'INVALID_SIGNATURE', message: 'Payment verification failed: signature mismatch.' });
     }
 
-    // Idempotently activate entitlement in DB
+    // Reject client amount/currency mismatches if provided
+    if (amount !== undefined && amount !== null && Number(amount) !== Number(order.amount_paise)) {
+      return res.status(400).json({ error: 'AMOUNT_MISMATCH', message: 'Paid amount does not match order amount.' });
+    }
+    if (currency && String(currency).toUpperCase() !== String(order.currency).toUpperCase()) {
+      return res.status(400).json({ error: 'CURRENCY_MISMATCH', message: 'Payment currency mismatch.' });
+    }
+
+    // Idempotently activate entitlement & finalize promo redemption in DB
     await db.activateEntitlementIdempotent({
       userId: req.user.id,
       orderId,
@@ -168,7 +277,7 @@ router.post('/verify', paymentApiLimiter, requireAuth, async (req, res) => {
   }
 });
 
-// 3. Razorpay Signed Webhook (Handles Browser Closes & Disconnections Idempotently)
+// 4. Razorpay Signed Webhook (Handles Browser Closes, Failures & Refunds Idempotently)
 router.post('/webhook', express.raw({ type: '*/*' }), async (req, res) => {
   const webhookSignature = req.headers['x-razorpay-signature'];
   const rawBody = req.body instanceof Buffer ? req.body.toString('utf8') : JSON.stringify(req.body);
@@ -212,19 +321,45 @@ router.post('/webhook', express.raw({ type: '*/*' }), async (req, res) => {
       if (orderId && paymentId) {
         const order = await db.getOrderByOrderId(orderId);
         if (order) {
-          // Idempotent entitlement activation
+          if (amount !== undefined && Number(amount) !== Number(order.amount_paise)) {
+            console.warn(`[Webhook] Amount mismatch for order ${orderId}: expected ${order.amount_paise}, got ${amount}`);
+            return res.status(400).json({ error: 'AMOUNT_MISMATCH' });
+          }
+          if (currency && String(currency).toUpperCase() !== String(order.currency).toUpperCase()) {
+            console.warn(`[Webhook] Currency mismatch for order ${orderId}: expected ${order.currency}, got ${currency}`);
+            return res.status(400).json({ error: 'CURRENCY_MISMATCH' });
+          }
+
           await db.activateEntitlementIdempotent({
             userId: order.user_id,
             orderId,
             paymentId,
-            amountPaise: amount || order.amount_paise,
-            currency: currency || order.currency,
+            amountPaise: order.amount_paise,
+            currency: order.currency,
             method: paymentEntity.method || 'webhook',
             signature: webhookSignature,
             rawPayload: payload
           });
           console.log(`[Webhook] Successfully reconciled and activated entitlement for user ${order.user_id} on order ${orderId}`);
         }
+      }
+    } else if (event === 'payment.failed') {
+      const paymentEntity = payload.payload?.payment?.entity || {};
+      const orderId = paymentEntity.order_id;
+      if (orderId) {
+        const order = await db.getOrderByOrderId(orderId);
+        if (order) {
+          await db.markOrderFailedOrExpired({ orderId, userId: order.user_id, reasonStatus: 'failed' });
+        }
+      }
+    } else if (event === 'refund.processed' || event === 'payment.refunded') {
+      const refundEntity = payload.payload?.refund?.entity || {};
+      const paymentEntity = payload.payload?.payment?.entity || {};
+      const paymentId = refundEntity.payment_id || paymentEntity.id || null;
+      const orderId = paymentEntity.order_id || refundEntity.notes?.order_id || null;
+      if (orderId || paymentId) {
+        await db.handlePaymentRefund({ orderId, paymentId });
+        console.log(`[Webhook] Recorded refund reconciliation for order ${orderId || paymentId}`);
       }
     }
 
