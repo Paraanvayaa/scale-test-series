@@ -2039,6 +2039,12 @@
       );
     }
 
+    function localDatetimeInputToISO(val) {
+      if (!val) return null;
+      const d = new Date(val);
+      return isNaN(d.getTime()) ? null : d.toISOString();
+    }
+
     async function handleCreatePromo(e) {
       e.preventDefault();
       const btn = document.getElementById('createPromoBtn');
@@ -2046,8 +2052,8 @@
         code: document.getElementById('promoCodeInput').value.trim().toUpperCase(),
         salespersonId: document.getElementById('promoSalespersonSelect').value,
         maxRedemptions: document.getElementById('promoMaxRedemptions').value || null,
-        validFrom: document.getElementById('promoValidFrom').value || null,
-        expiresAt: document.getElementById('promoExpiresAt').value || null,
+        validFrom: localDatetimeInputToISO(document.getElementById('promoValidFrom').value),
+        expiresAt: localDatetimeInputToISO(document.getElementById('promoExpiresAt').value),
         status: document.getElementById('promoStatusSelect').value
       };
 
@@ -2076,8 +2082,8 @@
         discountINR: parseInt(document.getElementById('genPromoDiscount').value, 10),
         salespersonId: document.getElementById('genPromoSalesperson').value,
         maxRedemptions: document.getElementById('genPromoMaxRedemptions').value || null,
-        validFrom: document.getElementById('genPromoValidFrom').value || null,
-        expiresAt: document.getElementById('genPromoExpiresAt').value || null,
+        validFrom: localDatetimeInputToISO(document.getElementById('genPromoValidFrom').value),
+        expiresAt: localDatetimeInputToISO(document.getElementById('genPromoExpiresAt').value),
         status: 'active'
       };
 
@@ -2128,9 +2134,11 @@
 
           const now = Date.now();
           tbody.innerHTML = cachedPromoCodes.map(p => {
+            const isScheduled = p.valid_from && new Date(p.valid_from).getTime() > now;
             const isExpired = p.expires_at && new Date(p.expires_at).getTime() < now;
             const isExhausted = p.max_redemptions !== null && Number(p.successful_redemptions) >= Number(p.max_redemptions);
             let statusBadge = `<span class="badge ${p.status === 'active' ? 'badge-success' : 'badge-danger'}">${escapeHtml(p.status.toUpperCase())}</span>`;
+            if (isScheduled) statusBadge += ' <span class="badge badge-warning">SCHEDULED</span>';
             if (isExpired) statusBadge += ' <span class="badge badge-warning">EXPIRED</span>';
             if (isExhausted) statusBadge += ' <span class="badge badge-warning">LIMIT HIT</span>';
 
@@ -2197,8 +2205,8 @@
       const payload = {
         salespersonId: document.getElementById('promoEditSalesperson').value,
         maxRedemptions: document.getElementById('promoEditMaxRedemptions').value || null,
-        validFrom: document.getElementById('promoEditValidFrom').value || null,
-        expiresAt: document.getElementById('promoEditExpiresAt').value || null,
+        validFrom: localDatetimeInputToISO(document.getElementById('promoEditValidFrom').value),
+        expiresAt: localDatetimeInputToISO(document.getElementById('promoEditExpiresAt').value),
         status: document.getElementById('promoEditStatus').value
       };
 

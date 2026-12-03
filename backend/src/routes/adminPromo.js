@@ -18,7 +18,11 @@ function parseOptionalInt(val) {
 
 function parseOptionalDate(val) {
   if (!val) return null;
-  const d = new Date(val);
+  const raw = String(val).trim();
+  const normalized = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(raw)
+    ? `${raw}+05:30`
+    : raw;
+  const d = new Date(normalized);
   return isNaN(d.getTime()) ? 'INVALID_DATE' : d.toISOString();
 }
 
